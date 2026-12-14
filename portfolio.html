@@ -121,7 +121,9 @@
   .shipped-bg .kicker { color: #6CCFF6; }
   .shipped-bg h2 { color: var(--white); }
   .shipped-bg .section-head p { color: #A9B9D3; }
-  .shipped { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 500px)); gap: 26px; }
+  .shipped { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+  .ship-art.deja { background: #0E0E12; }
+  .ship-art.deja img { width: 100%; height: 100%; object-fit: cover; }
   .ship { background: #0B2A57; border: 1px solid #1D4073; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
   .ship-art { height: 260px; position: relative; overflow: hidden; }
   .ship-art.campus { background: radial-gradient(500px 260px at 30% 0%, rgba(59,130,246,0.35), transparent 70%), #0B0F14; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding-top: 28px; }
@@ -297,15 +299,18 @@
           <a class="more" href="https://apps.apple.com/app/id6776010971">App Store &rarr;</a>
         </div>
       </article>
-      <!-- TODO: Déjà Blur card goes here once we have its one-line description, a link and an image.
       <article class="ship">
-        <div class="ship-art"><img src="img/work/dejablur.png" alt=""></div>
-        <div class="ship-body">
-          <div class="ship-top"><div><span class="status">...</span><h3>Déjà Blur</h3></div></div>
-          <p>...</p>
-          <a class="more" href="...">... &rarr;</a>
+        <div class="ship-art deja">
+          <img src="img/work/dejablur.jpg" alt="Déjà Blur: guess the hidden color">
         </div>
-      </article> -->
+        <div class="ship-body">
+          <div class="ship-top">
+            <div><span class="status">Live on the web</span><h3>Déjà Blur</h3></div>
+          </div>
+          <p>A color is hidden in a famous image. Paint it back from memory.</p>
+          <a class="more" href="https://dejablur.com/">dejablur.com &rarr;</a>
+        </div>
+      </article>
     </div>
   </div>
 </section>
