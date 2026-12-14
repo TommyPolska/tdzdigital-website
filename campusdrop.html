@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusDrop — See what's happening on campus, right now</title>
+<meta name="description" content="CampusDrop puts every event on your campus on one live map — free food, parties, sports, study sessions. Free for students with a .edu email. Download on the App Store.">
+<meta property="og:title" content="CampusDrop">
+<meta property="og:description" content="A live map of what's happening on your campus, right now.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tdzdigital.com/campusdrop">
+<meta name="theme-color" content="#0B0F14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F14;
+    --surface: #141A22;
+    --surface-2: #1B2430;
+    --line: #26313D;
+    --white: #FFFFFF;
+    --text: #C3CDD8;
+    --dim: #6F7C8A;
+    --blue: #3B82F6;
+    --blue-hover: #2F6FE0;
+    --blue-soft: rgba(59, 130, 246, 0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { color: var(--white); line-height: 1.15; letter-spacing: -0.02em; }
+  a { color: var(--blue); }
+  a:focus-visible, .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header { border-bottom: 1px solid var(--line); background: rgba(11, 15, 20, 0.9); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; gap: 16px; }
+  .logo {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-weight: 800; font-size: 1.2rem; color: var(--white);
+    text-decoration: none; letter-spacing: -0.02em;
+  }
+  .logo svg { display: block; }
+  .header-cta { font-weight: 600; font-size: 0.95rem; text-decoration: none; color: var(--white); white-space: nowrap; }
+
+  /* Hero */
+  .hero {
+    padding: 84px 0 76px;
+    background:
+      radial-gradient(900px 420px at 50% -10%, rgba(59, 130, 246, 0.18), transparent 70%),
+      var(--bg);
+    text-align: center;
+  }
+  .eyebrow {
+    display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #93B8FB;
+    background: var(--blue-soft); border: 1px solid rgba(59, 130, 246, 0.28);
+    border-radius: 999px; padding: 6px 14px; margin-bottom: 22px;
+  }
+  .hero h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); font-weight: 800; margin: 0 auto 20px; max-width: 16ch; }
+  .hero h1 .accent { color: #7FA9FA; }
+  .hero p.lead { font-size: clamp(1.05rem, 2.4vw, 1.22rem); max-width: 46ch; margin: 0 auto 34px; }
+  .btn {
+    display: inline-block; background: var(--blue); color: var(--white);
+    font-weight: 600; text-decoration: none; padding: 14px 30px; border-radius: 8px;
+    transition: background 0.15s ease;
+  }
+  .btn:hover { background: var(--blue-hover); }
+  .cta-note { display: block; margin-top: 14px; color: var(--dim); font-size: 0.9rem; }
+  .cta-note code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86em; color: #93B8FB;
+  }
+
+  /* Sections */
+  section { padding: 60px 0; }
+  .section-title { font-size: 1.7rem; margin-bottom: 8px; text-align: center; }
+  .section-sub { max-width: 52ch; margin: 0 auto 36px; text-align: center; color: var(--dim); }
+
+  /* Features */
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .feature {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 26px 24px;
+  }
+  .feature .icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--blue-soft); border: 1px solid rgba(59, 130, 246, 0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; margin-bottom: 14px;
+  }
+  .feature h3 { font-size: 1.12rem; margin-bottom: 8px; }
+  .feature p { font-size: 0.97rem; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .step {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 26px 24px;
+  }
+  .num {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--blue-soft); color: #93B8FB;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1rem; margin-bottom: 14px;
+  }
+  .step h3 { font-size: 1.12rem; margin-bottom: 8px; }
+  .step p { font-size: 0.97rem; }
+
+  /* Download strip */
+  .download {
+    background: var(--surface-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    padding: 48px 0;
+  }
+  .download .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+  .download h2 { font-size: 1.45rem; max-width: 24ch; }
+  .download p { color: var(--dim); font-size: 0.95rem; margin-top: 6px; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 0 44px; font-size: 0.85rem; color: var(--dim);
+  }
+  footer a { color: var(--dim); }
+  footer p { margin-bottom: 6px; }
+
+  @media (max-width: 720px) {
+    .features, .steps { grid-template-columns: 1fr; }
+    .hero { padding: 60px 0 52px; }
+    .header-cta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-inner">
+    <a class="logo" href="campusdrop.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 22s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" fill="#3B82F6"/>
+        <circle cx="12" cy="11" r="2.6" fill="#0B0F14"/>
+      </svg>
+      CampusDrop
+    </a>
+    <a class="header-cta" href="https://apps.apple.com/app/id6776010971">Download on the App&nbsp;Store&nbsp;&rarr;</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Now on the App Store</span>
+    <h1>See what's happening on campus, <span class="accent">right now</span>.</h1>
+    <p class="lead">CampusDrop puts every event around you on one live map — free food, parties, sports, study sessions.</p>
+    <a class="btn" href="https://apps.apple.com/app/id6776010971">Download on the App Store</a>
+    <span class="cta-note">Free for students with a <code>.edu</code> email</span>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2 class="section-title">Built for college students</h2>
+    <p class="section-sub">No more scrolling three group chats to find out where everyone went.</p>
+    <div class="features">
+      <div class="feature">
+        <div class="icon">📍</div>
+        <h3>Live event map</h3>
+        <p>Everything happening near you, plotted in real time. Open the app and see where people actually are.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🍕</div>
+        <h3>Filter to what you want</h3>
+        <p>Free food, parties, intramurals, club meetings, study sessions — narrow the map down to what you're looking for.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🎓</div>
+        <h3>Your campus only</h3>
+        <p>Sign in with your school email. You see your school's events, and only your classmates see yours.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🕶️</div>
+        <h3>Post anonymously</h3>
+        <p>Drop an event without putting your name on it. Anonymous mode keeps your identity off the map.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2 class="section-title">How it works</h2>
+    <p class="section-sub">Three steps. You'll be on the map in under a minute.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Sign up with .edu</h3>
+        <p>Verify you're a student in a few seconds. Your school email is all you need.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Open the map</h3>
+        <p>See what's happening around you right now, and filter down to the stuff you care about.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Drop your own</h3>
+        <p>Pin an event and let campus know in one tap — with your name on it or without.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="download">
+  <div class="wrap">
+    <div>
+      <h2>Find out what you're missing.</h2>
+      <p>Free on iPhone. Just bring a .edu email.</p>
+    </div>
+    <a class="btn" href="https://apps.apple.com/app/id6776010971">Download on the App Store</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Questions? <a href="mailto:thomasdzik@tdzdigital.com">thomasdzik@tdzdigital.com</a></p>
+    <p>&copy; 2026 TDZ Digital LLC. All rights reserved. &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="index.html">TDZ Digital</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
