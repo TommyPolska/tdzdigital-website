@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juniper Yoga — Book a class (TDZ Digital demo)</title>
+<meta name="description" content="Demo by TDZ Digital: a class booking page with an automatic waitlist, for a made-up yoga studio.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo-bar.css">
+<style>
+  :root {
+    --cream: #F7F3EA; --card: #FFFDF8; --sage: #5E7A5B; --sage-dark: #48614A;
+    --sage-soft: #E5ECDF; --ink: #2B2A26; --muted: #7A766B; --line: #E6DFD0;
+    --clay: #B86B4B; --clay-soft: #F5E4DA;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .layout > *, .done > * { min-width: 0; }
+  body { font-family: 'Public Sans', sans-serif; background: var(--cream); color: var(--ink); line-height: 1.5; }
+  h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
+
+  .studio-head { padding: 34px 24px 10px; max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { flex: none; }
+  .brand h1 { font-size: 1.9rem; line-height: 1; }
+  .brand p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+  .week { color: var(--muted); font-size: 0.92rem; }
+
+  .layout { max-width: 1120px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: start; }
+
+  .days { display: flex; gap: 6px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 2px; }
+  .day {
+    flex: 1; min-width: 64px; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); text-align: center;
+  }
+  .day small { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .day b { font-size: 1.15rem; font-family: 'Fraunces', serif; }
+  .day[aria-pressed="true"] { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .day[aria-pressed="true"] small { color: #DDE7D8; }
+
+  .classes { display: grid; gap: 12px; }
+  .cls {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+    display: grid; grid-template-columns: 82px 1fr auto; gap: 16px; align-items: center;
+  }
+  .time { font-family: 'Fraunces', serif; font-size: 1.25rem; font-weight: 600; }
+  .time small { display: block; font-family: 'Public Sans', sans-serif; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+  .cls h3 { font-size: 1.12rem; }
+  .meta { color: var(--muted); font-size: 0.88rem; }
+  .spots { margin-top: 8px; display: flex; align-items: center; gap: 10px; font-size: 0.84rem; font-weight: 600; }
+  .bar { width: 110px; height: 6px; border-radius: 3px; background: var(--sage-soft); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--sage); border-radius: 3px; transition: width 0.3s ease; }
+  .full .bar i { background: var(--clay); }
+  .full .spots { color: var(--clay); }
+  .actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .btn { border: none; border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 0.92rem; background: var(--sage); color: #fff; white-space: nowrap; }
+  .btn:hover { background: var(--sage-dark); }
+  .btn.wait { background: var(--clay-soft); color: var(--clay); }
+  .btn.wait:hover { background: #EFD3C4; }
+  .btn.done { background: var(--sage-soft); color: var(--sage-dark); cursor: default; }
+  .link { background: none; border: none; color: var(--muted); font-size: 0.78rem; text-decoration: underline; }
+
+  /* Owner phone */
+  .phone { position: sticky; top: 56px; background: #1F2420; border-radius: 34px; padding: 12px; box-shadow: 0 20px 50px rgba(43,42,38,0.18); }
+  .screen { background: #EFEDE7; border-radius: 24px; min-height: 470px; padding: 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .screen-head { text-align: center; font-size: 0.78rem; color: var(--muted); padding-bottom: 4px; }
+  .screen-head b { display: block; color: var(--ink); font-size: 0.92rem; }
+  .empty { margin: auto; text-align: center; color: var(--muted); font-size: 0.88rem; padding: 0 18px; }
+  .msgs { display: flex; flex-direction: column; gap: 10px; }
+  .tdz-text.out { background: #DCEBD6; border-color: transparent; }
+
+  dialog { border: none; border-radius: 20px; padding: 0; width: min(420px, calc(100% - 32px)); background: var(--card); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,0.25); }
+  dialog::backdrop { background: rgba(43,42,38,0.45); }
+  .dlg { padding: 26px; }
+  .dlg h2 { font-size: 1.45rem; margin-bottom: 4px; }
+  .dlg .meta { margin-bottom: 18px; }
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; }
+  input { display: block; width: 100%; margin-top: 5px; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 400; }
+  .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+  .ghost { background: none; border: none; color: var(--muted); font-weight: 600; padding: 10px 14px; }
+  .ok { text-align: center; padding: 8px 0 4px; }
+  .ok .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--sage-soft); color: var(--sage); display: grid; place-items: center; font-size: 1.6rem; margin: 0 auto 12px; }
+
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+    .phone { position: static; }
+    .screen { min-height: 260px; }
+  }
+  @media (max-width: 520px) {
+    .cls { grid-template-columns: 1fr; gap: 10px; }
+    .actions { align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tdz-bar">
+  <span><span class="tdz-tag">Demo</span><span class="tdz-long">Juniper Yoga is a made-up studio. This booking page is a working example </span>by TDZ Digital</span>
+  <a href="../portfolio.html">&larr; Back to examples</a>
+</div>
+
+<header class="studio-head">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="22" r="21" fill="#5E7A5B"/>
+      <path d="M22 9 L30 30 H14 Z" fill="#F7F3EA"/>
+      <path d="M22 17 L27 30 H17 Z" fill="#5E7A5B"/>
+      <rect x="20.5" y="30" width="3" height="5" rx="1" fill="#F7F3EA"/>
+    </svg>
+    <div>
+      <h1>Juniper Yoga</h1>
+      <p>Book a class &middot; 12 mats per class &middot; Full? Join the waitlist and we'll text you.</p>
+    </div>
+  </div>
+  <div class="week" id="weekLabel"></div>
+</header>
+
+<main class="layout">
+  <section aria-label="Class schedule">
+    <div class="days" id="days" role="group" aria-label="Pick a day"></div>
+    <div class="classes" id="classes"></div>
+  </section>
+
+  <aside class="phone" aria-label="What the studio owner sees on their phone">
+    <div class="screen">
+      <div class="screen-head"><b>Owner's phone</b>Texts from your booking page</div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <p class="empty" id="empty">Book a class and watch the text land here. That's what the owner gets instead of a phone call.</p>
+    </div>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <form class="dlg" id="form" method="dialog">
+    <h2 id="dlgTitle"></h2>
+    <p class="meta" id="dlgMeta"></p>
+    <label>Your name <input name="name" required autocomplete="name" placeholder="Maya Rivera"></label>
+    <label>Mobile number <input name="phone" required type="tel" autocomplete="tel" placeholder="(610) 555-0142"></label>
+    <div class="row">
+      <button type="button" class="ghost" id="cancel">Cancel</button>
+      <button class="btn" id="submit">Confirm</button>
+    </div>
+  </form>
+  <div class="dlg ok" id="okPane" hidden>
+    <div class="tick" aria-hidden="true">&#10003;</div>
+    <h2 id="okTitle"></h2>
+    <p class="meta" id="okMeta" style="margin:6px 0 18px"></p>
+    <button class="btn" id="okClose">Done</button>
+  </div>
+</dialog>
+
+<script>
+  const CAP = 12;
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const TEMPLATE = [
+    [['6:30', 'AM', 'Sunrise Flow', 'Dana', 60, 7], ['12:00', 'PM', 'Lunch Express', 'Priya', 45, 4], ['6:00', 'PM', 'Vinyasa Flow', 'Marcus', 60, 12]],
+    [['7:00', 'AM', 'Gentle Hatha', 'Dana', 60, 5], ['5:30', 'PM', 'Power Yoga', 'Marcus', 60, 12], ['7:30', 'PM', 'Yin & Restore', 'Priya', 75, 9]],
+    [['6:30', 'AM', 'Sunrise Flow', 'Dana', 60, 8], ['6:00', 'PM', 'Vinyasa Flow', 'Marcus', 60, 11], ['7:30', 'PM', 'Candlelight Yin', 'Priya', 60, 12]],
+    [['12:00', 'PM', 'Lunch Express', 'Priya', 45, 3], ['5:30', 'PM', 'Power Yoga', 'Marcus', 60, 10]],
+    [['7:00', 'AM', 'Gentle Hatha', 'Dana', 60, 6], ['6:00', 'PM', 'Friday Flow & Tea', 'Priya', 75, 12]],
+    [['9:00', 'AM', 'Weekend Vinyasa', 'Marcus', 75, 12], ['11:00', 'AM', 'Beginners Welcome', 'Dana', 60, 8]],
+    [['10:00', 'AM', 'Slow Sunday', 'Priya', 75, 10], ['4:00', 'PM', 'Yin & Restore', 'Dana', 75, 6]]
+  ];
+  const WAITERS = ['Jordan K.', 'Sam P.', 'Alexis M.'];
+
+  // Build this week's dates so the demo never looks stale.
+  const now = new Date();
+  const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const dates = DAYS.map((_, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return d; });
+  document.getElementById('weekLabel').textContent = 'Week of ' + monday.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+
+  const schedule = TEMPLATE.map(day => day.map(([t, ap, name, teacher, mins, booked]) => ({
+    t, ap, name, teacher, mins, booked, waitlist: booked >= CAP ? WAITERS.slice(0, (t.length + name.length) % 3 + 1) : [], mine: null
+  })));
+
+  let dayIdx = (now.getDay() + 6) % 7;
+  let pending = null;
+  const $ = id => document.getElementById(id);
+
+  function renderDays() {
+    $('days').innerHTML = DAYS.map((d, i) =>
+      `<button class="day" aria-pressed="${i === dayIdx}" data-i="${i}"><small>${d}</small><b>${dates[i].getDate()}</b></button>`).join('');
+  }
+  function renderClasses() {
+    $('classes').innerHTML = schedule[dayIdx].map((c, i) => {
+      const full = c.booked >= CAP;
+      const left = CAP - c.booked;
+      let action;
+      if (c.mine === 'booked') action = `<button class="btn done" disabled>You're booked</button>`;
+      else if (c.mine === 'waiting') action = `<button class="btn done" disabled>Waitlist #${c.waitlist.indexOf('You') + 1}</button>`;
+      else if (full) action = `<button class="btn wait" data-act="wait" data-i="${i}">Join waitlist</button>`;
+      else action = `<button class="btn" data-act="book" data-i="${i}">Book</button>`;
+      const sim = full ? `<button class="link" data-act="cancel" data-i="${i}">Simulate someone cancelling</button>` : '';
+      return `<article class="cls ${full ? 'full' : ''}">
+        <div class="time">${c.t}<small>${c.ap} &middot; ${c.mins} min</small></div>
+        <div>
+          <h3>${c.name}</h3>
+          <div class="meta">with ${c.teacher}</div>
+          <div class="spots"><span class="bar"><i style="width:${c.booked / CAP * 100}%"></i></span>
+            ${full ? `Full &middot; ${c.waitlist.length} waiting` : `${left} of ${CAP} mats left`}</div>
+        </div>
+        <div class="actions">${action}${sim}</div>
+      </article>`;
+    }).join('');
+  }
+  function text(from, body, out) {
+    $('empty').hidden = true;
+    const el = document.createElement('div');
+    el.className = 'tdz-text' + (out ? ' out' : '');
+    el.innerHTML = `<div class="tdz-from"><b>${from}</b><span>now</span></div>${body}`;
+    $('msgs').prepend(el);
+  }
+  const label = c => `${c.name}, ${DAYS[dayIdx]} ${c.t} ${c.ap}`;
+  const first = s => s.trim().split(/\s+/)[0];
+
+  $('days').addEventListener('click', e => {
+    const b = e.target.closest('.day'); if (!b) return;
+    dayIdx = +b.dataset.i; renderDays(); renderClasses();
+  });
+  $('classes').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const c = schedule[dayIdx][+b.dataset.i];
+    if (b.dataset.act === 'cancel') {
+      c.booked -= 1;
+      text('Booking page', `Cancellation: 1 mat freed in <b>${label(c)}</b>.`);
+      const next = c.waitlist.shift();
+      if (next) {
+        c.booked += 1;
+        if (next === 'You') {
+          c.mine = 'booked';
+          text('Sent to you', `A mat opened in ${label(c)}. You're in! Reply X to give it up.`, true);
+        } else {
+          text('Auto-text sent', `To ${next}: "A mat opened in ${label(c)}, and it's yours. See you there!"`, true);
+        }
+      }
+      renderClasses(); return;
+    }
+    pending = { c, mode: b.dataset.act };
+    $('dlgTitle').textContent = pending.mode === 'book' ? `Book ${c.name}` : `Join the waitlist`;
+    $('dlgMeta').textContent = pending.mode === 'book'
+      ? `${DAYS[dayIdx]} ${c.t} ${c.ap} with ${c.teacher} · ${c.mins} min`
+      : `${c.name} is full. You'll be #${c.waitlist.length + 1}, and if a mat opens we'll text you and save it for you automatically.`;
+    $('submit').textContent = pending.mode === 'book' ? 'Confirm booking' : 'Join waitlist';
+    $('form').hidden = false; $('okPane').hidden = true;
+    $('dlg').showModal();
+  });
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target), name = f.get('name').trim();
+    const { c, mode } = pending;
+    if (mode === 'book') {
+      c.booked += 1; c.mine = 'booked';
+      $('okTitle').textContent = `You're booked, ${first(name)}!`;
+      $('okMeta').textContent = `${label(c)}. We'll text you a reminder 2 hours before.`;
+      text('Booking page', `New booking: <b>${name}</b> for ${label(c)} (${c.booked}/${CAP}).`);
+    } else {
+      c.waitlist.push('You'); c.mine = 'waiting';
+      $('okTitle').textContent = `You're #${c.waitlist.length} on the list`;
+      $('okMeta').textContent = `If a mat opens in ${c.name}, it's yours automatically and we'll text you.`;
+      text('Booking page', `Waitlist: <b>${name}</b> is #${c.waitlist.length} for ${label(c)}.`);
+    }
+    e.target.reset();
+    $('form').hidden = true; $('okPane').hidden = false;
+    renderClasses();
+  });
+  $('cancel').onclick = () => $('dlg').close();
+  $('okClose').onclick = () => $('dlg').close();
+
+  renderDays(); renderClasses();
+
+  // #preview plays a sample booking, used for the portfolio screenshot.
+  if (location.hash === '#preview') {
+    dayIdx = 0; renderDays(); renderClasses();
+    const fill = (act, name) => {
+      document.querySelector(`#classes button[data-act="${act}"]`).click();
+      if (act === 'cancel') return;
+      const f = $('form'); f.name.value = name; f.phone.value = '(610) 555-0142';
+      f.requestSubmit(); $('dlg').close();
+    };
+    fill('book', 'Maya Rivera');
+    fill('cancel');
+  }
+</script>
+</body>
+</html>

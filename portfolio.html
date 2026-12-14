@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TDZ Digital — Simple tools for small local businesses · Allentown, PA</title>
+<meta name="description" content="Simple tools for small businesses in the Lehigh Valley: booking pages, order forms, sign-up sheets, pickup ordering. Thomas Dzik, Allentown, PA.">
+<meta property="og:title" content="TDZ Digital: simple tools for small local businesses">
+<meta property="og:description" content="Booking pages, order forms, and the stuff that saves you time. Built in Allentown, PA.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tdzdigital.com/portfolio">
+<meta property="og:image" content="https://tdzdigital.com/img/demos/booking.jpg">
+<meta name="theme-color" content="#041E42">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #041E42;
+    --slate: #33415C;
+    --muted: #5F6C85;
+    --paper: #F3F6FA;
+    --white: #FFFFFF;
+    --line: #DAE1EC;
+    --blue: #1E407C;
+    --blue-dark: #00205B;
+    --blue-soft: #E2EBF7;
+    --sky: #13B5EA;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--paper); color: var(--slate);
+    line-height: 1.6; font-size: 17px; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: 'Zilla Slab', Georgia, serif; color: var(--ink); line-height: 1.12; }
+  a { color: var(--blue); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header { background: var(--white); border-bottom: 1px solid var(--line); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; padding-bottom: 16px; gap: 16px; }
+  .logo { font-family: 'Zilla Slab', Georgia, serif; font-weight: 700; font-size: 1.35rem; color: var(--ink); text-decoration: none; }
+  .logo span { color: var(--blue); }
+  .hero h1::before { content: ''; display: block; width: 56px; height: 5px; border-radius: 3px; background: var(--sky); margin-bottom: 22px; }
+  nav { display: flex; gap: 22px; align-items: center; }
+  nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+  nav a:hover { color: var(--blue); }
+  nav .pill { background: var(--blue); color: var(--white); padding: 8px 16px; border-radius: 999px; }
+  nav .pill:hover { background: var(--blue-dark); color: var(--white); }
+
+  /* Hero */
+  .hero { background: var(--white); padding: 72px 0 80px; border-bottom: 1px solid var(--line); }
+  .hero-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 56px; align-items: center; }
+  .eyebrow { display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); margin-bottom: 18px; }
+  .hero h1 { font-size: clamp(2.3rem, 5.4vw, 3.6rem); letter-spacing: -0.01em; margin-bottom: 18px; }
+  .hero .lead { font-size: 1.22rem; max-width: 40ch; margin-bottom: 26px; }
+  .byline { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; font-weight: 600; color: var(--ink); }
+  .byline .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+  .byline .place { color: var(--muted); font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: var(--white);
+    font-weight: 700; text-decoration: none; padding: 14px 26px; border-radius: 10px; transition: background 0.15s ease;
+  }
+  .btn:hover { background: var(--blue-dark); }
+  .btn-quiet { display: inline-block; margin-left: 18px; font-weight: 700; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--line); padding-bottom: 2px; }
+  .btn-quiet:hover { border-color: var(--blue); }
+
+  .portrait { position: relative; justify-self: center; width: min(340px, 100%); }
+  .portrait .frame {
+    aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; position: relative;
+    background: linear-gradient(160deg, #DCE7F5, #BCD0EA);
+    box-shadow: 0 24px 60px rgba(4, 30, 66, 0.16); transform: rotate(1.5deg);
+  }
+  .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .portrait .initials {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: 'Zilla Slab', Georgia, serif; font-weight: 700; font-size: 5.5rem; color: rgba(4, 30, 66, 0.28);
+  }
+  .portrait .tag {
+    position: absolute; left: -18px; bottom: 28px; background: var(--white); border-radius: 14px;
+    padding: 10px 14px; box-shadow: 0 10px 30px rgba(4, 30, 66, 0.14); font-size: 0.88rem; line-height: 1.35;
+  }
+  .portrait .tag b { display: block; color: var(--ink); }
+
+  /* Sections */
+  section.block { padding: 84px 0; }
+  .section-head { max-width: 640px; margin-bottom: 36px; }
+  .kicker { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+  .section-head h2 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); margin-bottom: 10px; }
+  .section-head p { color: var(--muted); }
+
+  /* Example tools */
+  .examples { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+  .ex {
+    display: block; text-decoration: none; color: inherit; background: var(--white);
+    border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .ex:hover { transform: translateY(-4px); box-shadow: 0 22px 50px rgba(4, 30, 66, 0.13); border-color: #BFCBDD; }
+  @media (prefers-reduced-motion: reduce) { .ex, .ex:hover { transform: none; transition: none; } }
+  .shot { background: #E4EAF3; padding: 14px 14px 0; }
+  .browser { border-radius: 10px 10px 0 0; overflow: hidden; background: var(--white); box-shadow: 0 -2px 18px rgba(4, 30, 66, 0.08); }
+  .browser .chrome { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #F2F5F9; border-bottom: 1px solid #E0E6EF; }
+  .browser .chrome i { width: 9px; height: 9px; border-radius: 50%; background: #CBD4E1; }
+  .browser .chrome span { margin-left: 8px; flex: 1; background: var(--white); border-radius: 6px; font-size: 0.72rem; color: var(--muted); padding: 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .browser img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .ex-body { padding: 22px 24px 24px; }
+  .for { display: inline-block; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); background: var(--blue-soft); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .ex h3 { font-size: 1.4rem; margin-bottom: 6px; }
+  .ex p { font-size: 1rem; }
+  .try { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--blue); }
+  .ex:hover .try { text-decoration: underline; }
+  .fineprint { margin-top: 22px; font-size: 0.9rem; color: var(--muted); }
+
+  /* Shipped */
+  .shipped-bg { background: var(--ink); }
+  .shipped-bg .kicker { color: #6CCFF6; }
+  .shipped-bg h2 { color: var(--white); }
+  .shipped-bg .section-head p { color: #A9B9D3; }
+  .shipped { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 500px)); gap: 26px; }
+  .ship { background: #0B2A57; border: 1px solid #1D4073; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+  .ship-art { height: 260px; position: relative; overflow: hidden; }
+  .ship-art.campus { background: radial-gradient(500px 260px at 30% 0%, rgba(59,130,246,0.35), transparent 70%), #0B0F14; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding-top: 28px; }
+  .ship-art.campus img { width: 150px; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 30px rgba(0,0,0,0.45); border: 4px solid #22272E; border-bottom: none; }
+  .ship-art.campus img + img { margin-top: 26px; }
+  .ship-body { padding: 22px 24px 26px; color: #C8D4E6; flex: 1; display: flex; flex-direction: column; }
+  .ship-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .ship-top img { width: 40px; height: 40px; border-radius: 10px; }
+  .ship h3 { color: var(--white); font-size: 1.4rem; }
+  .ship .status { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #6CCFF6; }
+  .ship p { font-size: 0.98rem; }
+  .ship a.more { margin-top: auto; padding-top: 14px; color: var(--white); font-weight: 700; text-decoration: none; }
+  .ship a.more:hover { text-decoration: underline; }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; counter-reset: step; }
+  .step { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 28px 26px; }
+  .num { width: 40px; height: 40px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-family: 'Zilla Slab', serif; font-weight: 700; font-size: 1.2rem; margin-bottom: 16px; }
+  .step h3 { font-size: 1.3rem; margin-bottom: 8px; }
+
+  /* Contact */
+  .contact-card {
+    background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 44px;
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center;
+  }
+  .contact-card h2 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); margin-bottom: 10px; }
+  .contact-card p { color: var(--muted); }
+  .ask { display: grid; gap: 14px; }
+  .reach a { font-weight: 600; }
+  .reach .num-link { white-space: nowrap; }
+  nav .tel { font-weight: 700; white-space: nowrap; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn-line { background: var(--white); color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+  .btn-line:hover { background: var(--blue-soft); }
+  .ask label { display: grid; gap: 6px; font-weight: 600; font-size: 0.92rem; color: var(--ink); }
+  .ask input, .ask textarea { font: inherit; font-weight: 400; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); resize: vertical; }
+  .ask input:focus-visible, .ask textarea:focus-visible { outline: 3px solid var(--sky); outline-offset: 1px; border-color: var(--blue); }
+  .ask .btn { justify-self: start; border: 0; cursor: pointer; font-size: 1rem; }
+  .ask small { color: var(--muted); font-size: 0.82rem; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 0.85rem; color: #7A8590; }
+  footer a { color: #7A8590; }
+
+  @media (max-width: 860px) {
+    .hero-grid, .contact-card { grid-template-columns: 1fr; }
+    .portrait { order: -1; width: 220px; justify-self: start; }
+    .portrait .tag { display: none; }
+    .examples, .shipped, .steps { grid-template-columns: 1fr; }
+    .contact-card { padding: 28px; }
+    nav .hide-sm { display: none; }
+  }
+  @media (max-width: 480px) {
+    .btn-quiet { margin-left: 0; display: block; margin-top: 16px; width: fit-content; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-inner">
+    <a class="logo" href="portfolio.html">TDZ<span>&nbsp;Digital</span></a>
+    <nav>
+      <a class="hide-sm" href="#examples">Examples</a>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="tel" href="tel:+14844887317">(484) 488-7317</a>
+      <a class="pill" href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Simple tools for small businesses in the Lehigh Valley.</h1>
+      <p class="lead">Booking pages, order forms, and the stuff that saves you time.</p>
+      <div class="byline">
+        <span>Thomas Dzik</span><span class="dot" aria-hidden="true"></span>
+        <span class="place">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" fill="#1E407C"/><circle cx="12" cy="11" r="2.6" fill="#fff"/></svg>
+          Allentown, PA
+        </span>
+      </div>
+      <div class="ctas">
+        <a class="btn" href="#contact">Tell me what you need</a>
+        <a class="btn btn-line" href="sms:+14844887317">Text me</a>
+      </div>
+    </div>
+    <div class="portrait">
+      <div class="frame">
+        <span class="initials" aria-hidden="true">TD</span>
+        <img src="img/thomas.jpg" alt="Thomas Dzik" onerror="this.remove()">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="examples">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Examples</h2>
+      <p>Made-up businesses. Click one to try it.</p>
+    </div>
+    <div class="examples">
+      <a class="ex" href="demos/booking.html">
+        <div class="shot"><div class="browser">
+          <div class="chrome"><i></i><i></i><i></i><span>juniperyoga.com/book</span></div>
+          <img src="img/demos/booking.jpg" alt="Booking page for a yoga studio, with a weekly class schedule and an owner's phone showing booking texts" loading="lazy">
+        </div></div>
+        <div class="ex-body">
+          <span class="for">Studios &amp; classes</span>
+          <h3>Booking page with a waitlist</h3>
+          <p>Customers book online, you get a text, no more phone tag.</p>
+          <span class="try">Try it &rarr;</span>
+        </div>
+      </a>
+      <a class="ex" href="demos/order.html">
+        <div class="shot"><div class="browser">
+          <div class="chrome"><i></i><i></i><i></i><span>sugarandrye.com/order</span></div>
+          <img src="img/demos/order.jpg" alt="Custom cake order form for a bakery, with a live cake preview and price" loading="lazy">
+        </div></div>
+        <div class="ex-body">
+          <span class="for">Bakeries &amp; caterers</span>
+          <h3>Custom order form</h3>
+          <p>Orders arrive with every detail filled in.</p>
+          <span class="try">Try it &rarr;</span>
+        </div>
+      </a>
+      <a class="ex" href="demos/register.html">
+        <div class="shot"><div class="browser">
+          <div class="chrome"><i></i><i></i><i></i><span>valleykickers.org/register</span></div>
+          <img src="img/demos/register.jpg" alt="Youth soccer registration form next to a spreadsheet of sign-ups" loading="lazy">
+        </div></div>
+        <div class="ex-body">
+          <span class="for">Leagues, camps &amp; clubs</span>
+          <h3>Sign-up form that fills your spreadsheet</h3>
+          <p>Each sign-up goes into a spreadsheet and sends a confirmation email.</p>
+          <span class="try">Try it &rarr;</span>
+        </div>
+      </a>
+      <a class="ex" href="demos/preorder.html">
+        <div class="shot"><div class="browser">
+          <div class="chrome"><i></i><i></i><i></i><span>rosastacos.com</span></div>
+          <img src="img/demos/preorder.jpg" alt="Order-ahead page for a taco stand with a menu, cart and pickup times" loading="lazy">
+        </div></div>
+        <div class="ex-body">
+          <span class="for">Food stands &amp; trucks</span>
+          <h3>Preorder &amp; pickup page</h3>
+          <p>Customers order ahead and pick a pickup time.</p>
+          <span class="try">Try it &rarr;</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="block shipped-bg">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Things I've shipped</h2>
+    </div>
+    <div class="shipped">
+      <article class="ship">
+        <div class="ship-art campus">
+          <img src="img/work/campusdrop-1.jpg" alt="CampusDrop's live campus map on iPhone">
+          <img src="img/work/campusdrop-2.jpg" alt="CampusDrop showing dining spots on the campus map">
+        </div>
+        <div class="ship-body">
+          <div class="ship-top">
+            <img src="img/work/campusdrop-icon.jpg" alt="">
+            <div><span class="status">Live on the App Store</span><h3>CampusDrop</h3></div>
+          </div>
+          <p>A live map of what's happening on campus.</p>
+          <a class="more" href="https://apps.apple.com/app/id6776010971">App Store &rarr;</a>
+        </div>
+      </article>
+      <!-- TODO: Déjà Blur card goes here once we have its one-line description, a link and an image.
+      <article class="ship">
+        <div class="ship-art"><img src="img/work/dejablur.png" alt=""></div>
+        <div class="ship-body">
+          <div class="ship-top"><div><span class="status">...</span><h3>Déjà Blur</h3></div></div>
+          <p>...</p>
+          <a class="more" href="...">... &rarr;</a>
+        </div>
+      </article> -->
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>How it works</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Tell me what's annoying you</h3>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>I build it</h3>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>You only pay if you like it</h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="contact" style="padding-top:0">
+  <div class="wrap">
+    <div class="contact-card">
+      <div>
+        <h2>Tell me what you need</h2>
+        <p class="reach">Not ready to fill this out? <a href="sms:+14844887317">Text</a> or <a href="tel:+14844887317">call</a> <a href="tel:+14844887317" class="num-link">(484) 488-7317</a>, or email <a href="mailto:thomasdzik@tdzdigital.com">thomasdzik@tdzdigital.com</a>.</p>
+      </div>
+      <form class="ask" id="ask">
+        <label>Name <input name="name" required autocomplete="name"></label>
+        <label>Email or phone <input name="reach" required autocomplete="email"></label>
+        <label>What's annoying you? <textarea name="need" required rows="3" placeholder="Phone tag, messy orders, a spreadsheet I retype every week..."></textarea></label>
+        <button class="btn" type="submit">Tell me what you need</button>
+        <small>Opens your email app with this filled in.</small>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>&copy; 2026 TDZ Digital LLC &middot; Allentown, PA &middot; <a href="index.html">CampusDrop</a> &middot; <a href="privacy.html">Privacy Policy</a></p>
+  </div>
+</footer>
+
+<script>
+  // No server behind this static site: the form hands its three fields to the visitor's email app.
+  document.getElementById('ask').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    const body = `Name: ${f.name.value}\nReach me at: ${f.reach.value}\n\n${f.need.value}`;
+    location.href = 'mailto:thomasdzik@tdzdigital.com?subject=' + encodeURIComponent('What I need: ' + f.name.value) + '&body=' + encodeURIComponent(body);
+  });
+</script>
+</body>
+</html>

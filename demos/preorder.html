@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rosa's Tacos — Order ahead for pickup (TDZ Digital demo)</title>
+<meta name="description" content="Demo by TDZ Digital: an order-ahead pickup page with time slots and a kitchen screen, for a made-up taco stand.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo-bar.css">
+<style>
+  :root {
+    --cream: #FFF6E6; --card: #FFFFFF; --chili: #D23F27; --chili-dark: #B2321D;
+    --marigold: #F3B23A; --teal: #0E4B48; --ink: #2A1F1A; --muted: #7B6B5F; --line: #F0E0C6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .layout > *, .done > * { min-width: 0; }
+  body { font-family: 'Public Sans', sans-serif; background: var(--cream); color: var(--ink); line-height: 1.5; }
+  h1, h2, h3 { font-family: 'Bricolage Grotesque', sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+  .stand { background: var(--chili); color: #fff; position: relative; padding: 30px 24px 38px; overflow: hidden; }
+  .flags { position: absolute; left: 0; right: 0; top: 0; height: 22px; display: flex; }
+  .flags i { flex: 1; clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%); margin: 0 3px; }
+  .stand-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .stand h1 { font-weight: 800; font-size: clamp(2.2rem, 6vw, 3.3rem); line-height: 0.95; letter-spacing: -0.03em; margin-top: 12px; }
+  .stand p { color: #FFE2D8; margin-top: 6px; }
+  .open { background: rgba(0,0,0,0.18); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+  .open::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #7CF29C; margin-right: 8px; vertical-align: 1px; }
+
+  .layout { max-width: 1120px; margin: 0 auto; padding: 26px 24px 30px; display: grid; grid-template-columns: 1fr 340px; gap: 26px; align-items: start; }
+  .section-h { font-size: 1.3rem; font-weight: 800; margin-bottom: 12px; }
+  .menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: 58px 1fr; gap: 12px; }
+  .emoji { width: 58px; height: 58px; border-radius: 14px; background: #FFF0D2; display: grid; place-items: center; font-size: 1.9rem; }
+  .item h3 { font-size: 1.04rem; font-weight: 800; line-height: 1.2; }
+  .item p { font-size: 0.82rem; color: var(--muted); margin: 2px 0 8px; }
+  .item-foot { display: flex; justify-content: space-between; align-items: center; }
+  .price { font-weight: 700; }
+  .soldout { font-size: 0.78rem; font-weight: 700; color: var(--chili); }
+  .qty { display: flex; align-items: center; gap: 6px; }
+  .qty button { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-weight: 800; cursor: pointer; line-height: 1; }
+  .qty button.add { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .qty button:disabled { opacity: 0.35; cursor: default; }
+  .qty span { min-width: 18px; text-align: center; font-weight: 700; }
+
+  .cart { position: sticky; top: 56px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .cart ul { list-style: none; font-size: 0.92rem; margin-bottom: 10px; }
+  .cart li { display: flex; justify-content: space-between; padding: 3px 0; }
+  .cart .none { color: var(--muted); font-size: 0.9rem; padding: 6px 0 12px; }
+  .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 1.1rem; border-top: 1px dashed var(--line); padding-top: 10px; margin-bottom: 16px; }
+  .label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+  .slot { border: 1.5px solid var(--line); border-radius: 10px; background: #fff; padding: 6px 4px; cursor: pointer; text-align: center; font-weight: 700; font-size: 0.88rem; }
+  .slot small { display: block; font-weight: 500; font-size: 0.7rem; color: var(--muted); }
+  .slot[aria-pressed="true"] { border-color: var(--teal); background: #E3F0EE; }
+  .slot:disabled { opacity: 0.4; cursor: default; text-decoration: line-through; }
+  .slot.low small { color: var(--chili); }
+  label.f { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 10px; }
+  label.f input { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; font-weight: 400; }
+  .btn { width: 100%; border: none; border-radius: 12px; background: var(--chili); color: #fff; font-weight: 800; padding: 14px; font-size: 1rem; cursor: pointer; }
+  .btn:hover { background: var(--chili-dark); }
+  .btn:disabled { background: #E6CFC4; cursor: default; }
+  .err { color: var(--chili-dark); font-size: 0.86rem; margin-top: 8px; }
+  .placed { text-align: center; }
+  .placed .num { font-family: 'Bricolage Grotesque', sans-serif; font-size: 3.4rem; font-weight: 800; color: var(--chili); line-height: 1; margin: 6px 0; }
+  .placed p { color: var(--muted); font-size: 0.92rem; margin-bottom: 12px; }
+  .ghost { background: none; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 16px; font-weight: 700; cursor: pointer; }
+
+  /* Kitchen screen */
+  .kitchen { max-width: 1120px; margin: 0 auto; padding: 0 24px 56px; }
+  .kds { background: #1C1A19; border-radius: 18px; padding: 18px; color: #EEE; }
+  .kds-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; flex-wrap: wrap; gap: 6px; }
+  .kds-head h2 { font-size: 1.15rem; color: #fff; }
+  .kds-head span { font-size: 0.84rem; color: #A59C95; }
+  .tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .tk { background: #2A2725; border-radius: 12px; padding: 12px 14px; border-top: 4px solid var(--marigold); font-size: 0.88rem; }
+  .tk.new { animation: tdz-pop 0.4s ease both; border-top-color: #7CF29C; }
+  .tk.ready { opacity: 0.5; border-top-color: #555; }
+  .tk h3 { display: flex; justify-content: space-between; font-size: 1.05rem; color: #fff; }
+  .tk h3 span { color: var(--marigold); font-family: 'Public Sans', sans-serif; font-size: 0.86rem; font-weight: 700; }
+  .tk ul { list-style: none; margin: 6px 0 10px; color: #D8D0C9; }
+  .tk button { width: 100%; border: none; border-radius: 8px; padding: 8px; font-weight: 700; background: var(--marigold); color: #2A1F1A; cursor: pointer; }
+  .tk button:disabled { background: #444; color: #999; cursor: default; }
+  .texts { margin-top: 14px; display: grid; gap: 8px; max-width: 420px; }
+
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .cart { position: static; } }
+  @media (max-width: 560px) { .menu { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="tdz-bar">
+  <span><span class="tdz-tag">Demo</span><span class="tdz-long">Rosa's Tacos is a made-up stand. This order-ahead page is a working example </span>by TDZ Digital</span>
+  <a href="../portfolio.html">&larr; Back to examples</a>
+</div>
+
+<header class="stand">
+  <div class="flags" aria-hidden="true" id="flags"></div>
+  <div class="stand-inner">
+    <div>
+      <h1>Rosa's Tacos</h1>
+      <p>Order ahead, skip the line &middot; Farmers market, Saturdays 10&ndash;2</p>
+    </div>
+    <span class="open">Taking pickup orders now</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section>
+    <h2 class="section-h">Menu</h2>
+    <div class="menu" id="menu"></div>
+  </section>
+
+  <aside class="cart" aria-live="polite">
+    <div id="cartView">
+      <h2 class="section-h">Your order</h2>
+      <ul id="lines"></ul>
+      <div class="total"><span>Total</span><span id="total">$0</span></div>
+      <div class="label">Pickup time</div>
+      <div class="slots" id="slots"></div>
+      <form id="form" novalidate>
+        <label class="f">Name for the order <input name="name" required autocomplete="given-name" placeholder="Chris"></label>
+        <label class="f">Mobile (we text when it's ready) <input name="phone" type="tel" required autocomplete="tel" placeholder="(484) 555-0150"></label>
+        <button class="btn" id="place" disabled>Add something to order</button>
+        <p class="err" id="err" hidden></p>
+      </form>
+    </div>
+    <div class="placed" id="placedView" hidden>
+      <div class="label">Order number</div>
+      <div class="num" id="pNum"></div>
+      <p id="pText"></p>
+      <button class="ghost" id="again">Start a new order</button>
+    </div>
+  </aside>
+</main>
+
+<section class="kitchen">
+  <div class="kds">
+    <div class="kds-head"><h2>Kitchen screen</h2><span>What Rosa's crew sees on a tablet behind the counter</span></div>
+    <div class="tickets" id="tickets"></div>
+    <div class="texts" id="texts" aria-live="polite"></div>
+  </div>
+</section>
+
+<script>
+  const MENU = [
+    { id: 'pastor', name: 'Al pastor taco', desc: 'Pork, pineapple, onion, cilantro', price: 4, e: '🌮', left: 40 },
+    { id: 'birria', name: 'Birria tacos (3)', desc: 'With consommé for dipping', price: 13, e: '🥣', left: 6 },
+    { id: 'chicken', name: 'Chicken tinga taco', desc: 'Chipotle chicken, crema, queso', price: 4, e: '🌮', left: 30 },
+    { id: 'veg', name: 'Rajas & corn taco', desc: 'Poblano, corn, cotija (veg)', price: 4, e: '🌽', left: 25 },
+    { id: 'elote', name: 'Elote', desc: 'Street corn, mayo, chili, lime', price: 5, e: '🌶️', left: 18 },
+    { id: 'horchata', name: 'Horchata', desc: 'Rice, cinnamon, made this morning', price: 4, e: '🥤', left: 0 }
+  ];
+  const SLOTS = [['11:00', 0], ['11:15', 1], ['11:30', 4], ['11:45', 6], ['12:00', 2], ['12:15', 6], ['12:30', 5], ['12:45', 6], ['1:00', 6]];
+  const cart = {};
+  let slot = null, orderNo = 27;
+  const tickets = [
+    { n: 25, name: 'Marisol', time: '11:15', items: ['2× Al pastor taco', '1× Elote'], ready: false },
+    { n: 26, name: 'Dev', time: '11:30', items: ['1× Birria tacos (3)', '1× Rajas & corn taco'], ready: false }
+  ];
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[<&>]/g, c => ({ '<': '&lt;', '&': '&amp;', '>': '&gt;' }[c]));
+
+  $('flags').innerHTML = Array.from({ length: 24 }, (_, i) => `<i style="background:${['#F3B23A', '#0E4B48', '#F08AB0', '#FFF6E6'][i % 4]}"></i>`).join('');
+
+  function renderMenu() {
+    $('menu').innerHTML = MENU.map(m => {
+      const q = cart[m.id] || 0;
+      const out = m.left === 0;
+      return `<article class="item">
+        <div class="emoji" aria-hidden="true">${m.e}</div>
+        <div><h3>${m.name}</h3><p>${m.desc}</p>
+          <div class="item-foot">
+            <span class="price">$${m.price}${m.left > 0 && m.left <= 6 ? ` <span class="soldout">&middot; ${m.left - q} left</span>` : ''}</span>
+            ${out ? '<span class="soldout">Sold out today</span>' : `<span class="qty">
+              <button aria-label="Remove one ${m.name}" data-id="${m.id}" data-d="-1" ${q ? '' : 'disabled'}>&minus;</button>
+              <span>${q}</span>
+              <button class="add" aria-label="Add one ${m.name}" data-id="${m.id}" data-d="1" ${q >= m.left ? 'disabled' : ''}>+</button></span>`}
+          </div></div></article>`;
+    }).join('');
+  }
+  function renderCart() {
+    const items = MENU.filter(m => cart[m.id]);
+    const total = items.reduce((s, m) => s + m.price * cart[m.id], 0);
+    $('lines').innerHTML = items.length ? items.map(m => `<li><span>${cart[m.id]}× ${m.name}</span><span>$${m.price * cart[m.id]}</span></li>`).join('')
+      : '<li class="none">Nothing yet. Tap + on the menu.</li>';
+    $('total').textContent = '$' + total;
+    $('place').disabled = !items.length;
+    $('place').textContent = !items.length ? 'Add something to order' : slot ? `Place order · pick up ${slot}` : 'Pick a pickup time';
+  }
+  function renderSlots() {
+    $('slots').innerHTML = SLOTS.map(([t, left]) =>
+      `<button type="button" class="slot ${left && left <= 2 ? 'low' : ''}" aria-pressed="${slot === t}" ${left ? '' : 'disabled'} data-t="${t}">${t}<small>${left ? (left <= 2 ? left + ' left' : 'open') : 'full'}</small></button>`).join('');
+  }
+  function renderTickets(newN) {
+    $('tickets').innerHTML = tickets.map(t => `<div class="tk ${t.ready ? 'ready' : ''} ${t.n === newN ? 'new' : ''}">
+      <h3>#${t.n} ${esc(t.name)} <span>${t.time}</span></h3>
+      <ul>${t.items.map(i => `<li>${i}</li>`).join('')}</ul>
+      <button data-n="${t.n}" ${t.ready ? 'disabled' : ''}>${t.ready ? 'Picked up' : 'Mark ready &rarr; text customer'}</button></div>`).join('');
+  }
+
+  $('menu').addEventListener('click', e => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    cart[b.dataset.id] = Math.max(0, (cart[b.dataset.id] || 0) + +b.dataset.d);
+    renderMenu(); renderCart();
+  });
+  $('slots').addEventListener('click', e => {
+    const b = e.target.closest('.slot'); if (!b || b.disabled) return;
+    slot = b.dataset.t; renderSlots(); renderCart();
+  });
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const form = e.target;
+    if (!slot) { $('err').textContent = 'Pick a pickup time first.'; $('err').hidden = false; return; }
+    if (!form.checkValidity()) {
+      const bad = form.querySelector('input:invalid, select:invalid, textarea:invalid');
+      $('err').textContent = `${bad.closest('label').childNodes[0].textContent.trim()}: ${bad.validationMessage}`;
+      $('err').hidden = false; bad.focus(); return;
+    }
+    $('err').hidden = true;
+    const n = orderNo++;
+    const items = MENU.filter(m => cart[m.id]).map(m => `${cart[m.id]}× ${m.name}`);
+    MENU.forEach(m => { if (cart[m.id]) { m.left -= cart[m.id]; delete cart[m.id]; } });
+    const s = SLOTS.find(x => x[0] === slot); s[1] -= 1;
+    tickets.push({ n, name: form.name.value.trim(), phone: form.phone.value, time: slot, items, ready: false });
+    $('pNum').textContent = '#' + n;
+    $('pText').textContent = `Thanks, ${form.name.value.trim()}! Pick up at ${slot}. We'll text ${form.phone.value} the moment it's ready, so no waiting in line.`;
+    $('cartView').hidden = true; $('placedView').hidden = false;
+    form.reset(); slot = null;
+    renderMenu(); renderSlots(); renderCart(); renderTickets(n);
+  });
+  $('again').onclick = () => { $('cartView').hidden = false; $('placedView').hidden = true; };
+  $('tickets').addEventListener('click', e => {
+    const b = e.target.closest('button[data-n]'); if (!b) return;
+    const t = tickets.find(x => x.n === +b.dataset.n); t.ready = true;
+    renderTickets();
+    const el = document.createElement('div');
+    el.className = 'tdz-text';
+    el.innerHTML = `<div class="tdz-from"><b>Auto-text to ${esc(t.name)}${t.phone ? ' · ' + esc(t.phone) : ''}</b><span>now</span></div>Hi ${esc(t.name)}! Order #${t.n} from Rosa's is ready. Come grab it at the window 🌮`;
+    $('texts').prepend(el);
+  });
+
+  renderMenu(); renderSlots(); renderCart(); renderTickets();
+
+  // #preview fills a sample cart, used for the portfolio screenshot.
+  if (location.hash === '#preview') {
+    Object.assign(cart, { pastor: 2, birria: 1, elote: 1 });
+    slot = '12:15';
+    renderMenu(); renderSlots(); renderCart();
+  }
+</script>
+</body>
+</html>

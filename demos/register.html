@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valley Kickers — Spring registration (TDZ Digital demo)</title>
+<meta name="description" content="Demo by TDZ Digital: a registration form that fills a spreadsheet and emails a confirmation, for a made-up youth soccer league.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo-bar.css">
+<style>
+  :root {
+    --navy: #13294B; --navy-2: #1E3A66; --lime: #B8E04A; --lime-dark: #8DB52A;
+    --bg: #EEF2F6; --card: #FFFFFF; --ink: #1B2533; --muted: #66748A; --line: #DCE3EC;
+    --sheet-green: #188038; --sheet-line: #E2E3E3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .layout > *, .done > * { min-width: 0; }
+  body { font-family: 'Public Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid #4A7BD0; outline-offset: 2px; }
+
+  .league {
+    background: var(--navy); color: #fff; padding: 26px 24px 70px;
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 60px, transparent 60px 120px);
+  }
+  .league-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 16px; }
+  .league h1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 2.3rem; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+  .league h1 span { color: var(--lime); }
+  .league p { color: #B9C6DA; font-size: 0.95rem; margin-top: 4px; }
+
+  .layout { max-width: 1200px; margin: -48px auto 0; padding: 0 24px 56px; display: grid; grid-template-columns: 430px 1fr; gap: 24px; align-items: start; }
+  .card { background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(19,41,75,0.10); }
+  form.card { padding: 24px; }
+  .card h2 { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.45rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--navy); }
+  .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+  fieldset { border: none; margin-bottom: 14px; }
+  legend { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label.f { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 10px; }
+  label.f input, label.f select { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-weight: 400; }
+  .division { display: flex; align-items: center; gap: 10px; background: #F3F8E6; border: 1.5px solid #DCEBB4; border-radius: 10px; padding: 9px 12px; font-size: 0.88rem; margin: -2px 0 12px; }
+  .division b { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; color: var(--navy); }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.86rem; margin-bottom: 8px; }
+  .check input { margin-top: 4px; accent-color: var(--navy); width: 16px; height: 16px; flex: none; }
+  .fee { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px dashed var(--line); padding-top: 14px; margin-top: 6px; }
+  .fee b { font-family: 'Barlow Condensed', sans-serif; font-size: 1.8rem; color: var(--navy); }
+  .btn { border: none; border-radius: 10px; background: var(--lime); color: var(--navy); font-weight: 800; padding: 13px 22px; cursor: pointer; font-size: 1rem; }
+  .btn:hover { background: var(--lime-dark); }
+  .err { color: #B3261E; font-size: 0.86rem; margin-top: 10px; }
+
+  .behind { display: grid; gap: 20px; }
+  .behind-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px; color: #fff; }
+  .behind-head .tag { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lime); }
+
+  /* Spreadsheet, drawn to read like Google Sheets */
+  .sheet { overflow: hidden; font-family: 'Roboto', Arial, sans-serif; }
+  .sheet-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--sheet-line); }
+  .sheet-top .icon { width: 22px; height: 28px; background: var(--sheet-green); border-radius: 3px; position: relative; flex: none; }
+  .sheet-top .icon::after { content: ''; position: absolute; inset: 9px 5px 6px; border: 2px solid #fff; border-radius: 1px; }
+  .sheet-top b { font-weight: 500; font-size: 0.98rem; }
+  .sheet-top small { display: block; color: var(--muted); font-size: 0.76rem; }
+  .sheet-top .dl { margin-left: auto; border: 1px solid var(--sheet-line); background: #fff; border-radius: 6px; padding: 6px 12px; font-size: 0.82rem; cursor: pointer; font-family: 'Public Sans', sans-serif; font-weight: 600; }
+  .grid-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 0.8rem; white-space: nowrap; width: 100%; }
+  th, td { border: 1px solid var(--sheet-line); padding: 5px 9px; text-align: left; }
+  thead th { background: #F8F9FA; color: #5F6368; font-weight: 400; text-align: center; font-size: 0.74rem; }
+  tbody th { background: #F8F9FA; color: #5F6368; font-weight: 400; text-align: center; width: 36px; font-size: 0.74rem; }
+  tr.hdr td { font-weight: 500; background: #E6F4EA; color: #0D652D; }
+  tr.new td { animation: flash 2.4s ease; }
+  @keyframes flash { 0%, 40% { background: #FFF3B0; } 100% { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { tr.new td { animation: none; background: #FFF8D6; } }
+  .paid { color: var(--sheet-green); font-weight: 500; }
+  .unpaid { color: #B06000; font-weight: 500; }
+
+  /* Email */
+  .mail { padding: 0; overflow: hidden; }
+  .mail-head { padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 0.84rem; color: var(--muted); }
+  .mail-head b { color: var(--ink); font-weight: 600; }
+  .mail-head .subj { color: var(--ink); font-size: 1.02rem; font-weight: 700; margin-top: 4px; }
+  .mail-body { padding: 18px 18px 22px; font-size: 0.92rem; }
+  .mail-body p { margin-bottom: 10px; }
+  .mail-body .pill { display: inline-block; background: var(--navy); color: #fff; border-radius: 8px; padding: 10px 14px; margin: 4px 0 12px; font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; letter-spacing: 0.02em; }
+  .mail-empty { padding: 26px 18px; color: var(--muted); font-size: 0.9rem; text-align: center; }
+
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .behind-head { color: var(--ink); } .behind-head .tag { color: var(--navy); } }
+  @media (max-width: 480px) { .g2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="tdz-bar">
+  <span><span class="tdz-tag">Demo</span><span class="tdz-long">Valley Kickers is a made-up league. This sign-up form is a working example </span>by TDZ Digital</span>
+  <a href="../portfolio.html">&larr; Back to examples</a>
+</div>
+
+<header class="league">
+  <div class="league-inner">
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+      <path d="M26 3 L46 10 V26 C46 38 37 46 26 49 C15 46 6 38 6 26 V10 Z" fill="#B8E04A"/>
+      <circle cx="26" cy="26" r="11" fill="#13294B"/>
+      <path d="M26 19 l6 4.5 -2.3 7 h-7.4 l-2.3 -7 z" fill="#fff"/>
+    </svg>
+    <div>
+      <h1>Valley Kickers <span>Spring 2027</span></h1>
+      <p>Rec soccer, ages 4&ndash;14 &middot; Saturdays, March 20 &ndash; May 29 &middot; Registration closes March 1</p>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <form class="card" id="reg" novalidate>
+    <h2>Register a player</h2>
+    <p class="sub">Takes about two minutes. You'll get a confirmation email right away.</p>
+
+    <fieldset>
+      <legend>Player</legend>
+      <div class="g2">
+        <label class="f">First name <input name="pfirst" required placeholder="Leo"></label>
+        <label class="f">Last name <input name="plast" required placeholder="Okafor"></label>
+        <label class="f">Date of birth <input name="dob" type="date" required></label>
+        <label class="f">Shirt size
+          <select name="shirt"><option>Youth XS</option><option>Youth S</option><option selected>Youth M</option><option>Youth L</option><option>Adult S</option><option>Adult M</option></select>
+        </label>
+      </div>
+      <div class="division" id="division" hidden><span>Plays in</span><b id="divName"></b><span id="divNote"></span></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Parent or guardian</legend>
+      <label class="f">Full name <input name="parent" required autocomplete="name" placeholder="Grace Okafor"></label>
+      <div class="g2">
+        <label class="f">Email <input name="email" type="email" required autocomplete="email" placeholder="grace@example.com"></label>
+        <label class="f">Mobile <input name="phone" type="tel" required autocomplete="tel" placeholder="(610) 555-0119"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="sibling"> A brother or sister is already registered this season ($15 off)</label>
+      <label class="check"><input type="checkbox" name="volunteer"> I can help coach or bring snacks</label>
+      <label class="check"><input type="checkbox" name="waiver" required> I agree to the league waiver and code of conduct</label>
+    </fieldset>
+
+    <div class="fee">
+      <div><small style="color:var(--muted)">Season fee</small><br><b id="fee">$85</b></div>
+      <button class="btn" type="submit">Register &rarr;</button>
+    </div>
+    <p class="err" id="err" hidden></p>
+  </form>
+
+  <section class="behind" aria-live="polite">
+    <div class="behind-head"><span class="tag">Behind the scenes</span><span style="font-size:.86rem;opacity:.85">What the league sees, automatically</span></div>
+
+    <div class="card sheet">
+      <div class="sheet-top">
+        <span class="icon" aria-hidden="true"></span>
+        <div><b>Spring 2027 Registrations</b><small>Every sign-up lands here. No retyping.</small></div>
+        <button class="dl" id="csv" type="button">Download .csv</button>
+      </div>
+      <div class="grid-wrap"><table id="table"></table></div>
+    </div>
+
+    <div class="card mail">
+      <div id="mail"><p class="mail-empty">Register a player and the confirmation email the family receives shows up here.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const COLS = ['Timestamp', 'Player', 'DOB', 'Division', 'Shirt', 'Parent', 'Email', 'Phone', 'Fee', 'Paid', 'Volunteer'];
+  const rows = [
+    ['1/6/2027 7:42 PM', 'Mia Torres', '2018-04-11', 'U10', 'Youth S', 'Daniela Torres', 'dtorres@example.com', '(610) 555-0134', '$85', 'Paid', ''],
+    ['1/6/2027 8:15 PM', 'Owen Brandt', '2020-09-02', 'U8', 'Youth XS', 'Kyle Brandt', 'kbrandt@example.com', '(484) 555-0161', '$85', 'Paid', 'Coach'],
+    ['1/7/2027 6:03 AM', 'Ava Brandt', '2017-01-23', 'U10', 'Youth M', 'Kyle Brandt', 'kbrandt@example.com', '(484) 555-0161', '$70', 'Paid', ''],
+    ['1/7/2027 12:30 PM', 'Noah Kim', '2014-06-30', 'U14', 'Adult S', 'Sun Kim', 'sunkim@example.com', '(610) 555-0177', '$85', 'Unpaid', 'Snacks'],
+    ['1/8/2027 9:51 PM', 'Zoe Patel', '2019-11-14', 'U8', 'Youth S', 'Ravi Patel', 'rpatel@example.com', '(484) 555-0102', '$85', 'Paid', '']
+  ];
+  let newIdx = -1;
+  const SEASON = 2027;
+  const $ = id => document.getElementById(id);
+  const form = $('reg');
+  const esc = v => String(v).replace(/[<&>"]/g, c => ({ '<': '&lt;', '&': '&amp;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function division(dob) {
+    const age = SEASON - new Date(dob + 'T12:00').getFullYear();
+    if (isNaN(age)) return null;
+    if (age < 4 || age > 14) return { out: true, age };
+    const u = age <= 5 ? 6 : age <= 7 ? 8 : age <= 9 ? 10 : age <= 11 ? 12 : 14;
+    const day = { 6: '9:00 AM', 8: '10:15 AM', 10: '11:30 AM', 12: '1:00 PM', 14: '2:30 PM' }[u];
+    return { name: 'U' + u, note: `Saturdays at ${day}, Field ${u / 2 - 2}`, day, field: u / 2 - 2 };
+  }
+
+  function renderTable() {
+    const letters = COLS.map((_, i) => String.fromCharCode(65 + i));
+    $('table').innerHTML =
+      `<thead><tr><th></th>${letters.map(l => `<th>${l}</th>`).join('')}</tr></thead><tbody>` +
+      `<tr class="hdr"><th>1</th>${COLS.map(c => `<td>${c}</td>`).join('')}</tr>` +
+      rows.map((r, i) => `<tr class="${i === newIdx ? 'new' : ''}"><th>${i + 2}</th>${r.map((v, j) =>
+        `<td${j === 9 ? ` class="${v === 'Paid' ? 'paid' : 'unpaid'}"` : ''}>${esc(v)}</td>`).join('')}</tr>`).join('') +
+      `<tr><th>${rows.length + 2}</th>${COLS.map(() => '<td>&nbsp;</td>').join('')}</tr></tbody>`;
+  }
+
+  form.dob.addEventListener('change', () => {
+    const d = division(form.dob.value);
+    $('division').hidden = !d;
+    if (!d) return;
+    if (d.out) { $('divName').textContent = 'Not eligible'; $('divNote').textContent = `Players must be 4 to 14 this season (age ${d.age}).`; form.dob.setCustomValidity('Players must be 4 to 14 this season.'); return; }
+    form.dob.setCustomValidity('');
+    $('divName').textContent = d.name; $('divNote').textContent = d.note;
+  });
+  form.sibling.addEventListener('change', () => { $('fee').textContent = form.sibling.checked ? '$70' : '$85'; });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      const bad = form.querySelector('input:invalid, select:invalid, textarea:invalid');
+      const what = bad.type === 'checkbox' ? 'Please accept the waiver.' : `${bad.closest('label').childNodes[0].textContent.trim()}: ${bad.validationMessage}`;
+      $('err').textContent = what; $('err').hidden = false; bad.focus(); return;
+    }
+    $('err').hidden = true;
+    const f = Object.fromEntries(new FormData(form));
+    const d = division(f.dob);
+    const fee = form.sibling.checked ? '$70' : '$85';
+    const now = new Date();
+    const stamp = now.toLocaleDateString('en-US') + ' ' + now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    rows.push([stamp, `${f.pfirst} ${f.plast}`, f.dob, d.name, f.shirt, f.parent, f.email, f.phone, fee, 'Unpaid', form.volunteer.checked ? 'Yes' : '']);
+    newIdx = rows.length - 1;
+    renderTable();
+    $('mail').innerHTML = `<div class="mail-head"><b>Valley Kickers</b> &lt;registration@valleykickers.example&gt; to ${esc(f.email)}
+        <div class="subj">${esc(f.pfirst)} is registered for Spring 2027 ⚽</div></div>
+      <div class="mail-body">
+        <p>Hi ${esc(f.parent.trim().split(/\s+/)[0])},</p>
+        <p>You're all set. ${esc(f.pfirst)} is on the list for the <b>${d.name}</b> division.</p>
+        <span class="pill">${d.name} &middot; Saturdays ${d.day} &middot; Field ${d.field}</span>
+        <p>First game: <b>Saturday, March 20</b>. Shirt size ${esc(f.shirt)} will be handed out at the first practice.</p>
+        <p>Season fee: <b>${fee}</b>. <a href="#" onclick="return false">Pay online</a> or bring cash or a check on day one.</p>
+        <p style="color:var(--muted);font-size:.84rem;margin:0">Questions? Just reply to this email.</p>
+      </div>`;
+    form.reset(); $('division').hidden = true; $('fee').textContent = '$85';
+    if (window.innerWidth < 960) document.querySelector('.behind').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  $('csv').onclick = () => {
+    const q = v => `"${String(v).replace(/"/g, '""')}"`;
+    const csv = [COLS, ...rows].map(r => r.map(q).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'valley-kickers-spring-2027.csv'; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  form.dob.max = `${SEASON - 4}-12-31`; form.dob.min = `${SEASON - 14}-01-01`;
+  renderTable();
+
+  // #preview submits a sample sign-up, used for the portfolio screenshot.
+  if (location.hash === '#preview') {
+    Object.entries({ pfirst: 'Leo', plast: 'Okafor', dob: '2018-08-09', parent: 'Grace Okafor', email: 'grace@example.com', phone: '(610) 555-0119' })
+      .forEach(([k, v]) => { form[k].value = v; });
+    form.waiver.checked = true;
+    form.dob.dispatchEvent(new Event('change'));
+    form.requestSubmit();
+  }
+</script>
+</body>
+</html>

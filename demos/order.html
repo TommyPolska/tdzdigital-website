@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sugar &amp; Rye Bakery — Custom cake order (TDZ Digital demo)</title>
+<meta name="description" content="Demo by TDZ Digital: a custom cake order form with live pricing, for a made-up bakery.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Public+Sans:wght@500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo-bar.css">
+<style>
+  :root {
+    --blush: #FBF0EB; --card: #FFFFFF; --cocoa: #4A2C2A; --cocoa-2: #7A5A55;
+    --rasp: #B83E62; --rasp-dark: #9C3152; --rasp-soft: #F8E1E7; --line: #EEDDD6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .layout > *, .done > * { min-width: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--blush); color: var(--cocoa); line-height: 1.5; }
+  h1, h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--rasp); outline-offset: 2px; }
+
+  .hero { text-align: center; padding: 40px 24px 18px; }
+  .hero .mark { font-family: 'DM Serif Display', serif; font-size: 2.4rem; line-height: 1; }
+  .hero .mark span { color: var(--rasp); }
+  .hero p { color: var(--cocoa-2); margin-top: 8px; }
+
+  .layout { max-width: 1080px; margin: 0 auto; padding: 18px 24px 56px; display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin-bottom: 16px; }
+  .step h2 { font-size: 1.35rem; margin-bottom: 14px; display: flex; gap: 10px; align-items: baseline; }
+  .step h2 small { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; color: var(--rasp); font-weight: 700; letter-spacing: 0.1em; }
+
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .choice span { display: block; height: 100%; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; transition: border-color 0.15s, background 0.15s; }
+  .choice b { display: block; }
+  .choice em { font-style: normal; font-size: 0.84rem; color: var(--cocoa-2); }
+  .choice input:checked + span { border-color: var(--rasp); background: var(--rasp-soft); }
+  .choice input:focus-visible + span { outline: 3px solid var(--rasp); outline-offset: 2px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label.f { display: block; font-size: 0.86rem; font-weight: 700; }
+  label.f input, label.f select, label.f textarea { display: block; width: 100%; margin-top: 6px; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-weight: 400; }
+  textarea { resize: vertical; min-height: 70px; }
+  .hint { font-size: 0.8rem; color: var(--cocoa-2); font-weight: 400; margin-top: 4px; }
+  .addons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chip span { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 0.9rem; }
+  .chip input:checked + span { background: var(--cocoa); color: #fff; border-color: var(--cocoa); }
+  .chip input:focus-visible + span { outline: 3px solid var(--rasp); outline-offset: 2px; }
+
+  .summary { position: sticky; top: 56px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .summary h2 { font-size: 1.3rem; margin-bottom: 4px; }
+  .cake { display: block; margin: 6px auto 10px; }
+  .lines { list-style: none; font-size: 0.92rem; border-top: 1px dashed var(--line); padding-top: 12px; }
+  .lines li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+  .lines li span:first-child { color: var(--cocoa-2); }
+  .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.15rem; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+  .deposit { font-size: 0.84rem; color: var(--cocoa-2); margin: 4px 0 16px; }
+  .btn { width: 100%; border: none; border-radius: 999px; background: var(--rasp); color: #fff; font-weight: 700; padding: 14px; cursor: pointer; font-size: 1rem; }
+  .btn:hover { background: var(--rasp-dark); }
+  .err { color: var(--rasp-dark); font-size: 0.86rem; margin-top: 10px; }
+
+  /* Confirmation */
+  .done { max-width: 900px; margin: 0 auto; padding: 18px 24px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .done h2 { font-size: 1.9rem; }
+  .done .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+  .done p { color: var(--cocoa-2); margin-top: 6px; }
+  .ticket { background: #FFFEF8; border: 1px solid #E8E0C8; border-radius: 6px; padding: 22px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.86rem; color: #333; box-shadow: 0 14px 30px rgba(74,44,42,0.12); transform: rotate(0.6deg); }
+  .ticket h3 { font-family: inherit; font-size: 1rem; border-bottom: 2px dashed #ccc; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .ticket dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; }
+  .ticket dt { color: #888; }
+  .ticket .msg { font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--rasp); }
+  .label { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rasp); margin-bottom: 10px; }
+  .again { margin-top: 16px; background: none; border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 18px; cursor: pointer; font-weight: 700; }
+
+  @media (max-width: 860px) {
+    .layout, .done { grid-template-columns: 1fr; }
+    .summary { position: static; }
+  }
+  @media (max-width: 560px) { .choices, .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="tdz-bar">
+  <span><span class="tdz-tag">Demo</span><span class="tdz-long">Sugar &amp; Rye is a made-up bakery. This order form is a working example </span>by TDZ Digital</span>
+  <a href="../portfolio.html">&larr; Back to examples</a>
+</div>
+
+<header class="hero">
+  <div class="mark">Sugar <span>&amp;</span> Rye</div>
+  <p>Custom cakes &amp; cupcakes &middot; Order 3+ days ahead &middot; Pickup Tue&ndash;Sun</p>
+</header>
+
+<form id="orderForm" novalidate>
+<main class="layout" id="formView">
+  <div>
+    <section class="step">
+      <h2><small>01</small> What are we making?</h2>
+      <div class="choices" id="types"></div>
+    </section>
+
+    <section class="step">
+      <h2><small>02</small> How many people?</h2>
+      <div class="choices" id="sizes"></div>
+    </section>
+
+    <section class="step">
+      <h2><small>03</small> Flavor &amp; frosting</h2>
+      <div class="grid2">
+        <label class="f">Cake flavor
+          <select name="flavor">
+            <option>Vanilla bean</option><option>Dark chocolate</option><option>Lemon</option>
+            <option>Red velvet</option><option>Funfetti</option><option>Carrot</option>
+          </select>
+        </label>
+        <label class="f">Frosting
+          <select name="frosting">
+            <option value="Vanilla buttercream">Vanilla buttercream</option>
+            <option value="Chocolate ganache">Chocolate ganache</option>
+            <option value="Strawberry buttercream">Strawberry buttercream</option>
+            <option value="Cream cheese">Cream cheese</option>
+          </select>
+        </label>
+      </div>
+      <p class="f" style="margin:16px 0 8px;font-size:.86rem;font-weight:700">Extras</p>
+      <div class="addons" id="addons"></div>
+    </section>
+
+    <section class="step">
+      <h2><small>04</small> Writing on top</h2>
+      <label class="f">Message <span class="hint">(optional, up to 32 characters)</span>
+        <input name="message" maxlength="32" placeholder="Happy 30th, Ana!">
+      </label>
+    </section>
+
+    <section class="step">
+      <h2><small>05</small> Pickup &amp; contact</h2>
+      <div class="grid2">
+        <label class="f">Pickup date
+          <input type="date" name="date" required>
+          <span class="hint" id="dateHint">We need 3 days. Closed Mondays.</span>
+        </label>
+        <label class="f">Pickup time
+          <select name="time">
+            <option>9:00 – 11:00 AM</option><option>11:00 AM – 1:00 PM</option>
+            <option>1:00 – 3:00 PM</option><option>3:00 – 5:00 PM</option>
+          </select>
+        </label>
+        <label class="f">Your name <input name="name" required autocomplete="name" placeholder="Ana Morales"></label>
+        <label class="f">Mobile <input name="phone" required type="tel" autocomplete="tel" placeholder="(484) 555-0187"></label>
+      </div>
+      <label class="f" style="margin-top:14px">Allergies or notes <textarea name="notes" placeholder="Nut allergy at the party, so no nuts please."></textarea></label>
+    </section>
+  </div>
+
+  <aside class="summary" aria-live="polite">
+    <h2>Your cake</h2>
+    <svg class="cake" id="cake" width="200" height="150" viewBox="0 0 200 150" aria-hidden="true"></svg>
+    <ul class="lines" id="lines"></ul>
+    <div class="total"><span>Total</span><span id="total"></span></div>
+    <p class="deposit" id="deposit"></p>
+    <button class="btn" type="submit">Place order</button>
+    <p class="err" id="err" hidden></p>
+  </aside>
+</main>
+</form>
+
+<section class="done" id="doneView" hidden>
+  <div>
+    <div class="card">
+      <div class="label">What the customer sees</div>
+      <h2 id="doneTitle"></h2>
+      <p id="doneText"></p>
+      <button class="again" id="again">Place another order</button>
+    </div>
+  </div>
+  <div>
+    <div class="label">What the bakery gets: a ticket, ready to print</div>
+    <div class="ticket" id="ticket"></div>
+  </div>
+</section>
+
+<script>
+  const TYPES = {
+    layer: { label: 'Layer cake', note: 'Round, 3 layers', sizes: [['6-inch', 'Serves 8–10', 38], ['8-inch', 'Serves 14–18', 54], ['10-inch', 'Serves 24–30', 76]] },
+    sheet: { label: 'Sheet cake', note: 'Great for offices', sizes: [['Quarter sheet', 'Serves 20–24', 58], ['Half sheet', 'Serves 40–48', 96], ['Full sheet', 'Serves 80–96', 170]] },
+    cupcakes: { label: 'Cupcakes', note: 'Mix & match', sizes: [['1 dozen', '12 cupcakes', 32], ['2 dozen', '24 cupcakes', 60], ['4 dozen', '48 cupcakes', 112]] }
+  };
+  const ADDONS = [['Fresh berries', 8], ['Gluten-free', 10], ['Sprinkles', 0], ['Gold leaf', 12], ['Edible flowers', 9]];
+  const FROST = { 'Vanilla buttercream': '#FFF6EC', 'Chocolate ganache': '#5B3426', 'Strawberry buttercream': '#F6C6D2', 'Cream cheese': '#FBF4E6' };
+
+  const form = document.getElementById('orderForm');
+  const $ = id => document.getElementById(id);
+  const money = n => '$' + n.toFixed(2).replace(/\.00$/, '');
+
+  $('types').innerHTML = Object.entries(TYPES).map(([k, t], i) =>
+    `<label class="choice"><input type="radio" name="type" value="${k}" ${i === 0 ? 'checked' : ''}><span><b>${t.label}</b><em>${t.note}</em></span></label>`).join('');
+  $('addons').innerHTML = ADDONS.map(([n, p]) =>
+    `<label class="chip"><input type="checkbox" name="addon" value="${n}"><span>${n} ${p ? '+' + money(p) : '&middot; free'}</span></label>`).join('');
+
+  function renderSizes() {
+    const t = TYPES[form.type.value];
+    const cur = form.size ? form.size.value : null;
+    $('sizes').innerHTML = t.sizes.map(([n, s, p], i) =>
+      `<label class="choice"><input type="radio" name="size" value="${i}" ${String(i) === (cur ?? '1') ? 'checked' : ''}><span><b>${n}</b><em>${s} &middot; ${money(p)}</em></span></label>`).join('');
+  }
+
+  // Earliest pickup: 3 days out, skipping Mondays.
+  function earliest() {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3);
+    if (d.getDay() === 1) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  form.date.min = iso(earliest());
+  form.date.value = iso(earliest());
+
+  function state() {
+    const t = TYPES[form.type.value];
+    const [sizeName, serves, base] = t.sizes[+form.size.value];
+    const addons = [...form.querySelectorAll('input[name=addon]:checked')].map(i => ADDONS.find(a => a[0] === i.value));
+    const total = base + addons.reduce((s, a) => s + a[1], 0);
+    return { t, sizeName, serves, base, addons, total };
+  }
+
+  function drawCake(s) {
+    const icing = FROST[form.frosting.value];
+    const dark = form.frosting.value === 'Chocolate ganache';
+    const msg = form.message.value.trim();
+    const berries = s.addons.some(a => a[0] === 'Fresh berries');
+    const flowers = s.addons.some(a => a[0] === 'Edible flowers');
+    const gold = s.addons.some(a => a[0] === 'Gold leaf');
+    const sprinkles = s.addons.some(a => a[0] === 'Sprinkles');
+    let svg = `<ellipse cx="100" cy="132" rx="88" ry="12" fill="#EEDDD6"/>`;
+    if (form.type.value === 'cupcakes') {
+      [[55, 0], [100, -6], [145, 0]].forEach(([x, dy]) => {
+        svg += `<path d="M${x - 26} ${92 + dy} L${x - 20} ${128 + dy} H${x + 20} L${x + 26} ${92 + dy} Z" fill="#E7B8A6"/>
+          <path d="M${x - 30} ${94 + dy} C${x - 32} ${70 + dy} ${x - 8} ${58 + dy} ${x} ${56 + dy} C${x + 8} ${58 + dy} ${x + 32} ${70 + dy} ${x + 30} ${94 + dy} Z" fill="${icing}" stroke="#E8D5CC"/>`;
+        if (berries) svg += `<circle cx="${x}" cy="${56 + dy}" r="6" fill="#C2264B"/>`;
+        if (sprinkles) svg += `<rect x="${x - 12}" y="${74 + dy}" width="6" height="2" fill="#5BB5E0" transform="rotate(30 ${x - 9} ${75 + dy})"/><rect x="${x + 8}" y="${80 + dy}" width="6" height="2" fill="#F2C14E"/>`;
+      });
+    } else {
+      const sheet = form.type.value === 'sheet';
+      const w = sheet ? 170 : 130, x = 100 - w / 2, top = sheet ? 72 : 48;
+      svg += `<rect x="${x}" y="${top}" width="${w}" height="${128 - top}" rx="${sheet ? 6 : 10}" fill="${icing}" stroke="#E8D5CC"/>`;
+      if (!sheet) svg += `<path d="M${x} ${top + 30} H${x + w}" stroke="${dark ? '#4A2A1F' : '#F0E0D6'}" stroke-width="3"/><path d="M${x} ${top + 55} H${x + w}" stroke="${dark ? '#4A2A1F' : '#F0E0D6'}" stroke-width="3"/>`;
+      const seg = w / Math.round(w / 20);
+      svg += `<path d="M${x} ${top + 4} q${seg / 2} 12 ${seg} 0${` t${seg} 0`.repeat(Math.round(w / 20) - 1)}" fill="none" stroke="${dark ? '#3E2219' : '#fff'}" stroke-width="4" stroke-linecap="round"/>`;
+      if (berries) for (let i = 0; i < 5; i++) svg += `<circle cx="${x + 18 + i * (w - 36) / 4}" cy="${top - 4}" r="6" fill="#C2264B"/>`;
+      if (flowers) svg += `<circle cx="${x + 16}" cy="${top + 2}" r="7" fill="#F2A7C3"/><circle cx="${x + 16}" cy="${top + 2}" r="2.5" fill="#F2C14E"/><circle cx="${x + w - 16}" cy="${top + 2}" r="7" fill="#C9A7F2"/><circle cx="${x + w - 16}" cy="${top + 2}" r="2.5" fill="#F2C14E"/>`;
+      if (gold) svg += `<path d="M${x + w - 34} ${top + 18} l6 -4 l5 6 l-7 3 z" fill="#D4AF37"/><path d="M${x + 24} ${top + 64} l5 -3 l4 5 l-6 2 z" fill="#D4AF37"/>`;
+      if (sprinkles) for (let i = 0; i < 9; i++) svg += `<rect x="${x + 12 + (i * 37) % (w - 24)}" y="${top + 14 + (i * 23) % 60}" width="7" height="2.4" rx="1" fill="${['#5BB5E0', '#F2C14E', '#E86A92'][i % 3]}" transform="rotate(${i * 40} ${x + 15 + (i * 37) % (w - 24)} ${top + 15 + (i * 23) % 60})"/>`;
+      if (msg) svg += `<text x="100" y="${sheet ? 108 : top + 49}" text-anchor="middle" font-family="Caveat" font-size="${msg.length > 18 ? 15 : 20}" fill="${dark ? '#F8E1E7' : '#B83E62'}">${msg.replace(/[<&>]/g, c => ({ '<': '&lt;', '&': '&amp;', '>': '&gt;' }[c]))}</text>`;
+    }
+    $('cake').innerHTML = svg;
+  }
+
+  function update() {
+    const s = state();
+    drawCake(s);
+    $('lines').innerHTML =
+      `<li><span>${s.t.label}, ${s.sizeName}</span><span>${money(s.base)}</span></li>` +
+      `<li><span>${form.flavor.value} / ${form.frosting.value.toLowerCase()}</span><span></span></li>` +
+      s.addons.map(a => `<li><span>${a[0]}</span><span>${a[1] ? money(a[1]) : 'free'}</span></li>`).join('');
+    $('total').textContent = money(s.total);
+    $('deposit').textContent = `${money(Math.ceil(s.total / 2))} deposit holds your date. The rest is due at pickup.`;
+  }
+
+  form.addEventListener('change', e => { if (e.target.name === 'type') renderSizes(); update(); });
+  form.addEventListener('input', e => { if (e.target.name === 'message') update(); });
+
+  form.date.addEventListener('change', () => {
+    const d = new Date(form.date.value + 'T12:00');
+    const bad = d < earliest() || d.getDay() === 1;
+    form.date.setCustomValidity(bad ? 'Pick a day at least 3 days out, and not a Monday.' : '');
+    $('dateHint').style.color = bad ? '#9C3152' : '';
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      const bad = form.querySelector('input:invalid, select:invalid, textarea:invalid');
+      $('err').textContent = bad.validationMessage + ' (' + (bad.closest('label')?.childNodes[0].textContent.trim() || 'check the form') + ')';
+      $('err').hidden = false; bad.focus(); return;
+    }
+    $('err').hidden = true;
+    const s = state();
+    const num = 'SR-' + (1040 + Math.floor(Math.random() * 60));
+    const date = new Date(form.date.value + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    const first = form.name.value.trim().split(/\s+/)[0];
+    $('doneTitle').textContent = `Thank you, ${first}! Order ${num} is in.`;
+    $('doneText').textContent = `We'll text ${form.phone.value} a link to pay the ${money(Math.ceil(s.total / 2))} deposit. Pickup is ${date}, ${form.time.value}.`;
+    const esc = v => v.replace(/[<&>]/g, c => ({ '<': '&lt;', '&': '&amp;', '>': '&gt;' }[c]));
+    $('ticket').innerHTML = `<h3><span>ORDER ${num}</span><span>${money(s.total)}</span></h3><dl>
+      <dt>Pickup</dt><dd>${date}<br>${form.time.value}</dd>
+      <dt>Customer</dt><dd>${esc(form.name.value)}<br>${esc(form.phone.value)}</dd>
+      <dt>Item</dt><dd>${s.t.label}, ${s.sizeName} (${s.serves})</dd>
+      <dt>Cake</dt><dd>${form.flavor.value}</dd>
+      <dt>Frosting</dt><dd>${form.frosting.value}</dd>
+      <dt>Extras</dt><dd>${s.addons.map(a => a[0]).join(', ') || 'none'}</dd>
+      <dt>Writing</dt><dd class="msg">${esc(form.message.value) || '<span style="font-family:inherit;font-size:.86rem;color:#888">none</span>'}</dd>
+      <dt>Notes</dt><dd>${esc(form.notes.value) || 'none'}</dd>
+      <dt>Deposit</dt><dd>${money(Math.ceil(s.total / 2))}: link sent</dd></dl>`;
+    $('formView').hidden = true; $('doneView').hidden = false;
+    window.scrollTo({ top: 0 });
+  });
+  $('again').onclick = () => { $('doneView').hidden = true; $('formView').hidden = false; };
+
+  renderSizes(); update();
+
+  // #preview fills in a sample order, used for the portfolio screenshot.
+  if (location.hash === '#preview') {
+    form.frosting.value = 'Strawberry buttercream';
+    form.message.value = 'Happy 30th, Ana!';
+    ['Fresh berries', 'Edible flowers'].forEach(v => { form.querySelector(`input[value="${v}"]`).checked = true; });
+    update();
+  }
+</script>
+</body>
+</html>
