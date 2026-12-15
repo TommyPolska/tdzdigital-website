@@ -162,7 +162,13 @@
   .ask input, .ask textarea { font: inherit; font-weight: 400; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); resize: vertical; }
   .ask input:focus-visible, .ask textarea:focus-visible { outline: 3px solid var(--sky); outline-offset: 1px; border-color: var(--blue); }
   .ask .btn { justify-self: start; border: 0; cursor: pointer; font-size: 1rem; }
-  .ask small { color: var(--muted); font-size: 0.82rem; }
+  .ask .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .ask { position: relative; }
+  .ask .btn[disabled] { opacity: 0.6; cursor: default; }
+  .ask-status { font-size: 0.95rem; color: var(--ink); }
+  .ask-status.ok { color: #1B6B45; font-weight: 600; }
+  .ask-status.err { color: #9B1C1C; }
+  .ask-status a { font-weight: 600; }
 
   footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 0.85rem; color: #7A8590; }
   footer a { color: #7A8590; }
@@ -378,8 +384,9 @@
         <label>Name <input name="name" required autocomplete="name"></label>
         <label>Email or phone <input name="reach" required autocomplete="email"></label>
         <label>What's annoying you? <textarea name="need" required rows="3" placeholder="Phone tag, messy orders, a spreadsheet I retype every week..."></textarea></label>
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
         <button class="btn" type="submit">Tell me what you need</button>
-        <small>Opens your email app with this filled in.</small>
+        <p class="ask-status" id="askStatus" role="status" hidden></p>
       </form>
     </div>
   </div>
@@ -420,12 +427,36 @@
 </footer>
 
 <script>
-  // No server behind this static site: the form hands its three fields to the visitor's email app.
-  document.getElementById('ask').addEventListener('submit', e => {
+  // The form posts to a Google Apps Script web app (_apps-script/Code.gs) that adds a row to
+  // the "TDZ Digital — Website leads" sheet and emails Thomas. JSON is sent as text/plain so the
+  // browser skips the CORS preflight that Apps Script can't answer.
+  const FORM_URL = 'https://script.google.com/macros/s/AKfycbwa9sxMiXoiVjJCuD6w4JPQ-WuFP9hrmsVYek3ZEAy9UgplQ3SGuoAa-3q6_1XqmhCWdQ/exec';
+  const ask = document.getElementById('ask');
+  const status = document.getElementById('askStatus');
+  const fallback = 'Text or call <a href="sms:+14844887317">(484) 488-7317</a>, or email <a href="mailto:thomasdzik@tdzdigital.com">thomasdzik@tdzdigital.com</a>.';
+  const show = (cls, html) => { status.className = 'ask-status ' + cls; status.innerHTML = html; status.hidden = false; };
+
+  ask.addEventListener('submit', async e => {
     e.preventDefault();
-    const f = e.target;
-    const body = `Name: ${f.name.value}\nReach me at: ${f.reach.value}\n\n${f.need.value}`;
-    location.href = 'mailto:thomasdzik@tdzdigital.com?subject=' + encodeURIComponent('What I need: ' + f.name.value) + '&body=' + encodeURIComponent(body);
+    const btn = ask.querySelector('button');
+    const data = {
+      name: ask.elements.name.value, reach: ask.reach.value, need: ask.need.value,
+      website: ask.website.value, page: location.pathname
+    };
+    btn.disabled = true; btn.textContent = 'Sending...';
+    try {
+      if (!FORM_URL) throw new Error('form not connected');
+      const res = await fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'not saved');
+      ask.reset();
+      show('ok', 'Got it, thanks. I\'ll get back to you soon.');
+    } catch (err) {
+      // Keep what they typed so nothing is lost, and give them another way through.
+      show('err', 'That didn\'t send. ' + fallback);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Tell me what you need';
+    }
   });
 </script>
 </body>
