@@ -8,81 +8,236 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Public+Sans:wght@500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Courier+Prime:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Karla:wght@400;500;700&family=Public+Sans:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="demo-bar.css">
 <style>
+  /* Sugar & Rye: a paper order pad on a gingham counter. Pieces of paper, not cards:
+     a scalloped box label, a punched order slip with rubber-stamped steps,
+     ticket and price-tag choices, a taped-on receipt and a spiked kitchen ticket. */
   :root {
-    --blush: #FBF0EB; --card: #FFFFFF; --cocoa: #4A2C2A; --cocoa-2: #7A5A55;
-    --rasp: #B83E62; --rasp-dark: #9C3152; --rasp-soft: #F8E1E7; --line: #EEDDD6;
+    --table: #F6E8E3; --paper: #FFF9F0; --receipt: #FFFEFB; --kraft: #EADAC5;
+    --cocoa: #4A2C2A; --cocoa-2: #74544E;
+    --rasp: #B83E62; --rasp-dark: #9C3152; --rasp-soft: #F8E1E7;
+    --line: #E6D3C8; --rule: #CDB2A5;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .17 0 0 0 0 .16 0 0 0 .16 -.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    --wear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   .layout > *, .done > * { min-width: 0; }
-  body { font-family: 'DM Sans', sans-serif; background: var(--blush); color: var(--cocoa); line-height: 1.5; }
-  h1, h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; }
+  body {
+    font-family: 'Karla', sans-serif; color: var(--cocoa); line-height: 1.5;
+    background-color: var(--table);
+    background-image:
+      linear-gradient(90deg, rgba(184,62,98,0.06) 50%, transparent 0),
+      linear-gradient(rgba(184,62,98,0.06) 50%, transparent 0);
+    background-size: 34px 34px;
+  }
+  h1, h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 500; }
   button, input, select, textarea { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--rasp); outline-offset: 2px; }
 
-  .hero { text-align: center; padding: 40px 24px 18px; }
-  .hero .mark { font-family: 'DM Serif Display', serif; font-size: 2.4rem; line-height: 1; }
-  .hero .mark span { color: var(--rasp); }
-  .hero p { color: var(--cocoa-2); margin-top: 8px; }
+  /* Header: a scalloped bakery-box label */
+  .hero { text-align: center; padding: 38px 20px 6px; }
+  .hero .mark {
+    --r: 7px;
+    position: relative; display: inline-block; padding: 26px 52px 24px;
+    background: var(--rasp); color: #FFF5EF;
+    font: 500 2.6rem/1 'Fraunces', Georgia, serif; letter-spacing: 0.005em;
+    mask:
+      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)),
+      radial-gradient(farthest-side, #000 97%, #0000) 0 0 / calc(2 * var(--r)) calc(2 * var(--r)) round;
+  }
+  .hero .mark::after { content: ''; position: absolute; inset: calc(2 * var(--r) + 3px); border: 1.5px dashed rgba(255,245,239,0.6); pointer-events: none; }
+  .hero .mark span { font-style: italic; color: #FBD0DC; }
+  .hero p { font: 700 0.78rem/1.6 'Courier Prime', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cocoa-2); margin-top: 14px; }
 
-  .layout { max-width: 1080px; margin: 0 auto; padding: 18px 24px 56px; display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
-  .step { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin-bottom: 16px; }
-  .step h2 { font-size: 1.35rem; margin-bottom: 14px; display: flex; gap: 10px; align-items: baseline; }
-  .step h2 small { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; color: var(--rasp); font-weight: 700; letter-spacing: 0.1em; }
+  /* The order pad */
+  .layout {
+    max-width: 1100px; margin: 0 auto; padding: 24px 24px 64px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 40px; align-items: start;
+    filter: drop-shadow(0 1px 1px rgba(74,44,42,0.14)) drop-shadow(0 14px 22px rgba(74,44,42,0.09));
+  }
+  .slip {
+    background: var(--grain), var(--paper);
+    padding: 40px 44px 14px;
+    /* binding holes punched along the top */
+    mask: radial-gradient(circle 5.5px at 50% 18px, #0000 95%, #000) 0 0 / 26px 100% round;
+  }
+  .step { position: relative; padding: 24px 0 30px; }
+  .step + .step { border-top: 2px dashed var(--rule); }
+  .step + .step::before {
+    content: ''; position: absolute; top: -10px; left: -8px; width: 26px; height: 18px;
+    background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2374544E' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='5.5' cy='6.5' r='3'/%3E%3Ccircle cx='5.5' cy='17.5' r='3'/%3E%3Cpath d='M8.2 8.1 21 16.5M8.2 15.9 21 7.5'/%3E%3C/svg%3E") center / 17px no-repeat;
+  }
+  .step h2 { display: flex; align-items: center; gap: 16px; font-size: 1.5rem; line-height: 1.2; margin-bottom: 18px; }
+  /* rubber-stamped step number */
+  .step h2 small {
+    flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+    border: 2.5px solid currentColor;
+    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px currentColor;
+    color: var(--rasp); font: 700 1.05rem/1 'Courier Prime', monospace;
+    transform: rotate(-9deg); opacity: 0.9;
+    mask: var(--wear) 0 0 / 90px 90px;
+  }
+  .step:nth-child(2) h2 small { transform: rotate(7deg); mask-position: 30px 12px; }
+  .step:nth-child(3) h2 small { transform: rotate(-4deg); mask-position: 55px 40px; }
+  .step:nth-child(4) h2 small { transform: rotate(11deg); mask-position: 12px 64px; }
+  .step:nth-child(5) h2 small { transform: rotate(-12deg); mask-position: 70px 20px; }
 
-  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  /* Cake type and size: tickets with notched sides and a stub */
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .choice { position: relative; }
   .choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .choice span { display: block; height: 100%; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; transition: border-color 0.15s, background 0.15s; }
-  .choice b { display: block; }
+  .choice span { position: relative; isolation: isolate; display: block; height: 100%; padding: 12px 14px 13px 46px; cursor: pointer; }
+  .choice span::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(var(--rule) 55%, transparent 0) 32px 0 / 1.5px 7px repeat-y, #FFFDF9;
+    border: 1.5px solid var(--rule);
+    mask:
+      radial-gradient(circle 8px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 8px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .choice span::after {
+    content: ''; position: absolute; left: 12px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+    border-radius: 50%; border: 1.5px solid var(--rule); background: var(--table);
+    box-shadow: inset 0 1px 2px rgba(74,44,42,0.18);
+  }
+  .choice b { display: block; font-weight: 700; }
   .choice em { font-style: normal; font-size: 0.84rem; color: var(--cocoa-2); }
-  .choice input:checked + span { border-color: var(--rasp); background: var(--rasp-soft); }
-  .choice input:focus-visible + span { outline: 3px solid var(--rasp); outline-offset: 2px; }
+  .choice input:checked + span::before { background: linear-gradient(rgba(184,62,98,0.5) 55%, transparent 0) 32px 0 / 1.5px 7px repeat-y, var(--rasp-soft); border-color: var(--rasp); }
+  .choice input:checked + span::after { border-color: var(--rasp); background: var(--rasp); box-shadow: inset 0 0 0 2px var(--rasp-soft); }
+  .choice input:focus-visible + span { outline: 3px solid var(--rasp); outline-offset: 3px; }
 
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  label.f { display: block; font-size: 0.86rem; font-weight: 700; }
-  label.f input, label.f select, label.f textarea { display: block; width: 100%; margin-top: 6px; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-weight: 400; }
-  textarea { resize: vertical; min-height: 70px; }
-  .hint { font-size: 0.8rem; color: var(--cocoa-2); font-weight: 400; margin-top: 4px; }
-  .addons { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Fields: written on the slip's lines */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 28px; }
+  .f { display: block; font: 700 0.76rem/1.4 'Courier Prime', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cocoa-2); }
+  label.f input, label.f select, label.f textarea {
+    display: block; width: 100%; margin-top: 4px; padding: 7px 2px 6px;
+    border: 0; border-bottom: 2px solid var(--cocoa); border-radius: 0; background: transparent;
+    font: 400 1.05rem/1.4 'Karla', sans-serif; letter-spacing: normal; text-transform: none; color: var(--cocoa);
+  }
+  label.f select {
+    appearance: none; padding-right: 24px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--cocoa) 50%), linear-gradient(135deg, var(--cocoa) 50%, transparent 50%);
+    background-position: calc(100% - 11px) 55%, calc(100% - 6px) 55%; background-size: 5px 5px; background-repeat: no-repeat;
+  }
+  label.f select option { background: #fff; }
+  label.f textarea {
+    resize: vertical; min-height: 86px; padding: 0 2px; line-height: 28px; border-bottom: 0;
+    background: repeating-linear-gradient(transparent 0 26px, var(--rule) 26px 28px) local;
+  }
+  ::placeholder { color: #A3857D; opacity: 1; }
+  .hint { font: 400 0.82rem/1.4 'Karla', sans-serif; letter-spacing: normal; text-transform: none; color: var(--cocoa-2); }
+  #dateHint { display: block; margin-top: 6px; }
+  .f.xtra { margin: 24px 0 10px; }
+
+  /* Extras: kraft price tags with a string hole */
+  .addons { display: flex; flex-wrap: wrap; gap: 10px 12px; }
   .chip { position: relative; }
   .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .chip span { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 0.9rem; }
-  .chip input:checked + span { background: var(--cocoa); color: #fff; border-color: var(--cocoa); }
-  .chip input:focus-visible + span { outline: 3px solid var(--rasp); outline-offset: 2px; }
+  .chip span { position: relative; isolation: isolate; display: inline-block; padding: 7px 14px 7px 30px; font-size: 0.92rem; cursor: pointer; }
+  .chip span::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--kraft);
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+    transition: background-color 0.15s;
+  }
+  .chip span::after { content: ''; position: absolute; left: 11px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 1px 1.5px rgba(74,44,42,0.35); }
+  .chip input:checked + span { color: #FFF5EF; }
+  .chip input:checked + span::before { background: var(--cocoa); }
+  .chip input:focus-visible + span { outline: 3px solid var(--rasp); outline-offset: 3px; }
 
-  .summary { position: sticky; top: 56px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
-  .summary h2 { font-size: 1.3rem; margin-bottom: 4px; }
-  .cake { display: block; margin: 6px auto 10px; }
-  .lines { list-style: none; font-size: 0.92rem; border-top: 1px dashed var(--line); padding-top: 12px; }
+  /* Summary: a receipt taped to the counter, torn along the bottom */
+  .summary { position: sticky; top: 62px; isolation: isolate; padding: 30px 24px 40px; font-family: 'Courier Prime', monospace; }
+  .summary::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: var(--grain), var(--receipt);
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  }
+  .summary::after {
+    content: ''; position: absolute; top: -13px; left: 50%; width: 108px; height: 28px;
+    transform: translateX(-50%) rotate(-2.5deg);
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.3) 0 6px, transparent 6px 12px), rgba(242,190,206,0.78);
+    clip-path: polygon(3% 0, 97% 0, 100% 25%, 97% 50%, 100% 75%, 97% 100%, 3% 100%, 0 75%, 3% 50%, 0 25%);
+  }
+  .summary h2 { font-style: italic; font-size: 1.55rem; text-align: center; }
+  .plate { position: relative; width: 200px; margin: 4px auto 14px; }
+  .doily { position: absolute; inset: 0; overflow: visible; }
+  .cake { position: relative; display: block; }
+  .lines { list-style: none; font-size: 0.88rem; border-top: 1.5px dashed var(--rule); padding-top: 12px; }
   .lines li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
   .lines li span:first-child { color: var(--cocoa-2); }
-  .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.15rem; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
-  .deposit { font-size: 0.84rem; color: var(--cocoa-2); margin: 4px 0 16px; }
-  .btn { width: 100%; border: none; border-radius: 999px; background: var(--rasp); color: #fff; font-weight: 700; padding: 14px; cursor: pointer; font-size: 1rem; }
-  .btn:hover { background: var(--rasp-dark); }
+  .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.25rem; border-top: 3px double var(--cocoa); margin-top: 12px; padding-top: 10px; }
+  .deposit { font-size: 0.84rem; color: var(--cocoa-2); margin: 6px 0 18px; }
+  .btn {
+    display: block; width: 100%; border: 0; border-radius: 2px; padding: 15px; cursor: pointer;
+    background: var(--rasp); color: #FFF7F2; font: 600 1.1rem/1 'Fraunces', Georgia, serif; letter-spacing: 0.02em;
+    box-shadow: inset 0 0 0 4px var(--rasp), inset 0 0 0 5.5px rgba(255,247,242,0.55);
+  }
+  .btn:hover { background: var(--rasp-dark); box-shadow: inset 0 0 0 4px var(--rasp-dark), inset 0 0 0 5.5px rgba(255,247,242,0.55); }
+  .btn:focus-visible { outline-color: var(--cocoa); outline-offset: 3px; }
   .err { color: var(--rasp-dark); font-size: 0.86rem; margin-top: 10px; }
 
-  /* Confirmation */
-  .done { max-width: 900px; margin: 0 auto; padding: 18px 24px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-  .done h2 { font-size: 1.9rem; }
-  .done .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
-  .done p { color: var(--cocoa-2); margin-top: 6px; }
-  .ticket { background: #FFFEF8; border: 1px solid #E8E0C8; border-radius: 6px; padding: 22px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.86rem; color: #333; box-shadow: 0 14px 30px rgba(74,44,42,0.12); transform: rotate(0.6deg); }
-  .ticket h3 { font-family: inherit; font-size: 1rem; border-bottom: 2px dashed #ccc; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  /* Confirmation: a scalloped thank-you note and a spiked kitchen ticket */
+  .done { max-width: 960px; margin: 0 auto; padding: 26px 24px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .done > div:first-child { filter: drop-shadow(0 1px 1px rgba(74,44,42,0.14)) drop-shadow(0 12px 20px rgba(74,44,42,0.09)); }
+  .done h2 { font-size: 1.9rem; line-height: 1.15; }
+  .done .card {
+    --r: 8px;
+    background: var(--grain), var(--paper); padding: 40px 38px;
+    mask:
+      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)),
+      radial-gradient(farthest-side, #000 97%, #0000) 0 0 / calc(2 * var(--r)) calc(2 * var(--r)) round;
+  }
+  .done p { color: var(--cocoa-2); margin-top: 8px; }
+  .ticket-paper { filter: drop-shadow(0 1px 1px rgba(74,44,42,0.16)) drop-shadow(0 14px 22px rgba(74,44,42,0.13)); }
+  .ticket {
+    position: relative; background: var(--grain), #FFFEF8; padding: 40px 24px 32px;
+    font-family: 'Courier Prime', ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem; color: #333;
+    transform: rotate(0.6deg);
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x,
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x;
+  }
+  /* where it went on the order spike */
+  .ticket::before { content: ''; position: absolute; top: 16px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #D8C4BA; box-shadow: inset 0 2px 2px rgba(0,0,0,0.25); }
+  .ticket h3 { font-family: inherit; font-size: 1rem; border-bottom: 2px dashed #bbb; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; }
   .ticket dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; }
-  .ticket dt { color: #888; }
-  .ticket .msg { font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--rasp); }
-  .label { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rasp); margin-bottom: 10px; }
-  .again { margin-top: 16px; background: none; border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 18px; cursor: pointer; font-weight: 700; }
+  .ticket dt { color: #777; }
+  .ticket .msg { font-family: 'Caveat', cursive; font-size: 1.4rem; line-height: 1.2; color: var(--rasp); }
+  .label { font: 700 0.74rem/1.4 'Courier Prime', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rasp-dark); margin-bottom: 12px; }
+  .again { margin-top: 18px; background: none; border: 1.5px dashed var(--cocoa); border-radius: 2px; padding: 10px 18px; cursor: pointer; font-weight: 700; }
+  .again:hover { background: var(--rasp-soft); }
 
   @media (max-width: 860px) {
     .layout, .done { grid-template-columns: 1fr; }
-    .summary { position: static; }
+    .summary { position: relative; top: auto; margin-top: 10px; }
   }
-  @media (max-width: 560px) { .choices, .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .choices, .grid2 { grid-template-columns: 1fr; }
+    .hero { padding-top: 28px; }
+    .hero .mark { font-size: 2.1rem; padding: 22px 38px 20px; }
+    .layout { padding: 18px 12px 48px; }
+    .slip { padding: 38px 20px 8px; }
+    .step h2 { font-size: 1.3rem; gap: 14px; }
+    .step h2 small { width: 46px; height: 46px; font-size: 0.95rem; }
+    .done { padding: 20px 12px 48px; }
+    .done .card { padding: 34px 26px; }
+    .ticket { padding: 40px 18px 30px; }
+    .ticket dl { grid-template-columns: 78px 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .choice span::before, .chip span::before { transition: none; } }
+
+  /* Print: just the kitchen ticket (or the slip), no counter, no shadows */
+  @media print {
+    body { background: #fff; }
+    .tdz-bar, .hero, .done > div:first-child, .done .label { display: none !important; }
+    .done { display: block; max-width: none; padding: 0; }
+    .layout, .ticket-paper, .done > div:first-child { filter: none; }
+    .summary { position: relative; top: auto; }
+    .ticket { transform: none; mask: none; background: #fff; border: 1px solid #999; font-size: 11pt; }
+    .ticket::before { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -99,7 +254,7 @@
 
 <form id="orderForm" novalidate>
 <main class="layout" id="formView">
-  <div>
+  <div class="slip">
     <section class="step">
       <h2><small>01</small> What are we making?</h2>
       <div class="choices" id="types"></div>
@@ -128,7 +283,7 @@
           </select>
         </label>
       </div>
-      <p class="f" style="margin:16px 0 8px;font-size:.86rem;font-weight:700">Extras</p>
+      <p class="f xtra">Extras</p>
       <div class="addons" id="addons"></div>
     </section>
 
@@ -155,13 +310,19 @@
         <label class="f">Your name <input name="name" required autocomplete="name" placeholder="Ana Morales"></label>
         <label class="f">Mobile <input name="phone" required type="tel" autocomplete="tel" placeholder="(484) 555-0187"></label>
       </div>
-      <label class="f" style="margin-top:14px">Allergies or notes <textarea name="notes" placeholder="Nut allergy at the party, so no nuts please."></textarea></label>
+      <label class="f" style="margin-top:22px">Allergies or notes <textarea name="notes" placeholder="Nut allergy at the party, so no nuts please."></textarea></label>
     </section>
   </div>
 
   <aside class="summary" aria-live="polite">
     <h2>Your cake</h2>
-    <svg class="cake" id="cake" width="200" height="150" viewBox="0 0 200 150" aria-hidden="true"></svg>
+    <div class="plate">
+      <svg class="doily" width="200" height="150" viewBox="0 0 200 150" aria-hidden="true">
+        <ellipse cx="100" cy="134" rx="104" ry="20" fill="#F6E1E4" stroke="#F6E1E4" stroke-width="8" stroke-dasharray="0 7.5" stroke-linecap="round"/>
+        <ellipse cx="100" cy="134" rx="98" ry="16.5" fill="none" stroke="#FFFEFB" stroke-width="2.6" stroke-dasharray="0 6" stroke-linecap="round"/>
+      </svg>
+      <svg class="cake" id="cake" width="200" height="150" viewBox="0 0 200 150" aria-hidden="true"></svg>
+    </div>
     <ul class="lines" id="lines"></ul>
     <div class="total"><span>Total</span><span id="total"></span></div>
     <p class="deposit" id="deposit"></p>
@@ -182,7 +343,7 @@
   </div>
   <div>
     <div class="label">What the bakery gets: a ticket, ready to print</div>
-    <div class="ticket" id="ticket"></div>
+    <div class="ticket-paper"><div class="ticket" id="ticket"></div></div>
   </div>
 </section>
 
